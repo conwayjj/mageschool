@@ -73,6 +73,43 @@ test('nobody reaches mastery in the hut, however long they study', async () => {
 test('a version 1 save is converted once, and nobody loses a trade they had', async () => {
   const w = await newWorld(3), s = JSON.parse(JSON.stringify(w.s)); s.version = 1; const [a, b] = s.people;
   a.know = { mending: 62, letters: 98 }; a.peak = { mending: 62, letters: 98 }; b.know = { mending: 16 }; b.peak = { mending: 20 };
-  const n = new World(w.c, s), at = p => p.know; assert.equal(n.s.version, 2); assert.equal(n.rankName(at(a).letters), 'Advanced'); assert.equal(n.rankName(at(a).mending), 'Intermediate'); assert.equal(n.rankName(at(b).mending), 'Basic');
+  const n = new World(w.c, s), at = p => p.know; assert.equal(n.s.version, 3); assert.equal(n.rankName(at(a).letters), 'Advanced'); assert.equal(n.rankName(at(a).mending), 'Intermediate'); assert.equal(n.rankName(at(b).mending), 'Basic');
   const again = new World(w.c, JSON.parse(JSON.stringify(n.s))); assert.deepEqual(again.s.people[0].know, n.s.people[0].know);
+});
+
+test('editing a role changes everyone who holds it, except hours they were given of their own', async () => {
+  const { w, master, pupil } = await pair(), extra = w.addPerson('apprentice'); w.setRole(pupil, 'student'); w.setRole(extra, 'student'); w.setSlot(extra, 'evening', { task: 'forage' });
+  w.editRole('student', { day: { morning: { task: 'write' }, afternoon: { task: 'study', topic: 'mending' }, evening: { task: 'study' } } });
+  assert.equal(pupil.slots.morning.task, 'write'); assert.equal(pupil.slots.afternoon.topic, 'mending'); assert.equal(pupil.slots.evening.task, 'study'); assert.equal(extra.slots.morning.task, 'write'); assert.equal(extra.slots.evening.task, 'forage');
+  assert.equal(master.slots.morning.task, 'clinic'); assert.equal(w.c.roles.student.day.morning.task, 'study', 'the pack is untouched');
+  w.followRole(extra); assert.equal(extra.slots.evening.task, 'study'); w.dropRole('student'); assert.equal(pupil.slots.morning.task, 'study');
+  const own = w.newRole('healer'); w.setRole(pupil, own.id); w.dropRole(own.id); assert.equal(pupil.role, 'apprentice');
+});
+test('tags follow their rule, dress people in order, and give way to personal choices', async () => {
+  const { w, master, pupil } = await pair(), wearing = p => w.lookOf(p).wear.hat?.id;
+  assert.equal(wearing(master), 'pointed-hat'); assert.equal(wearing(pupil), undefined); assert.equal(w.lookOf(pupil).robe, w.c.tags.students.look.robe);
+  const cook = w.addPerson('cook'); assert.equal(wearing(cook), 'chefs-hat'); w.setRole(cook, 'gardener'); assert.equal(wearing(cook), 'soft-cap');
+  const house = w.newTag('House Owl'); w.editTag(house.id, { look: { robe: '#112233', wear: { neck: { id: 'scarf' } } } }); w.giveTag(pupil, house.id); assert.equal(w.lookOf(pupil).robe, '#112233'); assert.equal(w.lookOf(pupil).wear.neck.id, 'scarf');
+  while (w.tagList()[0].id !== house.id) w.shiftTag(house.id, -1); assert.equal(w.lookOf(pupil).robe, w.c.tags.students.look.robe);
+  pupil.style = { robe: '#445566', wear: { neck: { id: 'none' } } }; assert.equal(w.lookOf(pupil).robe, '#445566'); assert.equal(w.lookOf(pupil).wear.neck.id, 'none');
+  w.dropTag(house.id); assert.deepEqual(pupil.tags, []); w.dropTag('students'); assert.ok(!w.tag('students')); w.restoreTags(); assert.ok(w.tag('students'));
+});
+test('people keep the same bed every night, and an assigned bed is theirs alone', async () => {
+  const { w, master, pupil } = await pair(), [a, b] = w.s.objects.filter(o => o.type === 'pallet'); w.s.goal = null; const nights = new Map();
+  const live = days => { const end = w.s.t + days * 24; while (w.s.t < end) { w.s.pending = []; w.step(.1); for (const p of w.s.people) if (p.act?.at && p.act.task === 'sleep') nights.set(p, (nights.get(p) || new Set()).add(p.act.obj)); } };
+  live(8); assert.equal(nights.get(master).size, 1); assert.equal(nights.get(pupil).size, 1); assert.notDeepEqual([...nights.get(master)], [...nights.get(pupil)]);
+  const his = pupil.places.bed.id, other = his === a.id ? b.id : a.id; w.assign(pupil, 'bed', other); assert.equal(w.owners(other).length, 1); nights.clear(); live(8);
+  assert.deepEqual([...nights.get(pupil)], [other]); assert.ok(!nights.get(master).has(other)); w.removeObject(w.object(other)); assert.equal(pupil.places.bed, undefined);
+});
+test('a borrowed desk is given back when its owner arrives', async () => {
+  const { w, master, pupil } = await pair(); w.s.res.coin = 500; w.build('objects', 'desk', 20, 17); const d = w.s.objects.at(-1); w.s.t = 13;
+  const sitAt = p => { p.needs = Object.fromEntries(Object.keys(p.needs).map(k => [k, 90])); w.setSlot(p, 'afternoon', { task: 'study', topic: 'letters' }); w.decide(p); };
+  w.assign(master, 'desk', d.id); sitAt(pupil); assert.equal(pupil.act.obj, d.id, 'free to borrow'); sitAt(master); assert.equal(master.act.obj, d.id); assert.notEqual(pupil.act.obj, d.id);
+});
+test('renaming somebody keeps their books and discoveries theirs', async () => {
+  const { w, master } = await pair(); w.discover('kindling', master); w.s.books.push({ topic: 'letters', author: master.name, quality: .4, before: [] }); w.rename(master, '  Morgan   Vale '); assert.equal(master.name, 'Morgan Vale'); assert.equal(w.book('letters').author, 'Morgan Vale'); assert.equal(w.s.topics.kindling.finder, 'Morgan Vale'); w.rename(master, '  '); assert.equal(master.name, 'Morgan Vale');
+});
+test('a version 2 save keeps every timetable as it was', async () => {
+  const w = await newWorld(3), s = JSON.parse(JSON.stringify(w.s)); s.version = 2; delete s.roles; delete s.tags; for (const p of [...s.people, ...s.candidates]) for (const k of ['own', 'tags', 'places', 'style']) delete p[k];
+  s.people[1].slots.evening = { task: 'relax', topic: null }; const n = new World(w.c, s); assert.deepEqual(n.s.people[1].own, { evening: true }); n.editRole('apprentice', { day: { ...w.c.roles.apprentice.day, evening: { task: 'forage' } } }); assert.equal(n.s.people[1].slots.evening.task, 'relax'); play(n, 1);
 });

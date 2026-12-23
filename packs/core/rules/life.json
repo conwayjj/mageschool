@@ -5,6 +5,7 @@
     "frailYears": 3,
     "starving": 0.08,
     "walk": 6,
+    "hurry": 10,
     "idle": "wander"
   },
   "curves": {

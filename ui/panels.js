@@ -15,7 +15,34 @@ export function panels(ui) {
   const icon = n => img(n, 'i');
   const head = (title, extra = '') => `<div class="hd"><h2>${title}</h2>${extra}<button class="x" data-do="close" aria-label="Close">×</button></div>`;
   const cost = d => Object.entries(d || {}).map(([r, n]) => `<span class="${w().s.res[r] < n ? 'warn' : ''}">${n} ${esc(c().resources[r].name.toLowerCase())}</span>`).join(', ') || 'Free';
-  const face = (p, cls = 'port') => `<canvas class="${cls}" width="16" height="18" data-face="${p.id}"></canvas>`;
+  const face = (p, cls = 'port') => `<canvas class="${cls}" width="16" height="20" data-face="${p.id}" data-look="${esc(ui.view.lookKey(p))}"></canvas>`;
+  const opt = (id, name, on, off) => `<option value="${esc(id)}" ${on ? 'selected' : ''} ${off ? 'disabled' : ''}>${esc(name)}</option>`;
+  const count = n => `${n} ${n === 1 ? 'person' : 'people'}`;
+  const tagChip = (t, extra = '') => `<span class="chip tag" style="--c:${esc(t.color || '#fff')}">${esc(t.name)}${extra}</span>`;
+  const nav = on => `<div class="chips tabs">${[['people', 'Everyone'], ['roles', 'Roles'], ['tags', 'Tags and looks']].map(([k, n]) => `<button data-do="go" data-v="${k}" aria-pressed="${on === k}">${n}</button>`).join('')}</div>`;
+  const back = (v, name) => `<button class="quiet" data-do="go" data-v="${v}">‹ ${name}</button>`;
+  /** Nobody's bed is theirs, and none is left to take. */
+  const bedless = p => !w().placeFor(p, 'bed') && !w().s.objects.some(o => c().objects[o.type].tags?.includes('bed') && w().owners(o.id).length < (c().objects[o.type].seats || 1));
+  /** The people the filters let through, in the order they are listed. */
+  function shown() {
+    const W = w(), f = ui.find, text = f.text.trim().toLowerCase();
+    const special = { '!low': p => W.mood(p) < 35, '!bed': bedless, '!own': p => Object.keys(p.own).length > 0 };
+    const order = { role: (a, b) => (W.role(a.role).order ?? 99) - (W.role(b.role).order ?? 99) || (a.role < b.role ? -1 : a.role > b.role ? 1 : W.age(b) - W.age(a)), name: (a, b) => a.name.localeCompare(b.name), age: (a, b) => W.age(b) - W.age(a), mood: (a, b) => W.mood(a) - W.mood(b) };
+    return W.s.people.filter(p => (!text || p.name.toLowerCase().includes(text)) && (!f.role || p.role === f.role) && f.tags.every(t => special[t] ? special[t](p) : W.tag(t) ? W.hasTag(p, W.tag(t)) : true)).sort(order[f.by]);
+  }
+  /** One part of a day: what to do, and which magic to do it with. */
+  const slotRow = (k, s, tasks, task, topic) => { const [a, b] = c().rule.time.slots[k];
+    return `<label for="${task}-${k}"><strong>${k[0].toUpperCase() + k.slice(1)}</strong><br><small class="soft">${a} to ${b}</small></label><div class="row"><select id="${task}-${k}" data-change="${task}" data-k="${k}">${['mind', 'work', undefined].map(g => `<optgroup label="${{ mind: 'Magic', work: 'Work' }[g] || 'Other'}">${tasks.filter(t => t.group === g).map(t => opt(t.id, t.name, t.id === s.task)).join('')}</optgroup>`).join('')}</select>${c().tasks[s.task].picksTopic ? `<select id="${topic}-${k}" aria-label="Topic" data-change="${topic}" data-k="${k}">${opt('', 'Choose for me', !s.topic)}${Object.keys(c().topics).filter(t => w().found(t)).map(t => opt(t, c().topics[t].name, t === s.topic)).join('')}</select>` : ''}</div>`; };
+  const daySummary = r => SLOTS.map(k => esc(c().tasks[r.day[k].task].name.toLowerCase()) + (r.day[k].topic ? ` (${topicName(r.day[k].topic)})` : '')).join(', then ');
+  /** Colours and clothes. Used for a tag, and for one person. */
+  function lookEditor(look, now, colours) {
+    const dye = (k, name) => `<label for="dye-${k}">${name}</label><div class="row"><input type="color" id="dye-${k}" data-change="dye" data-k="${k}" value="${esc(look[k] || now[k] || '#888888')}">${look[k] ? `<button class="quiet" data-do="undye" data-v="${k}">Reset</button>` : '<span class="soft small">Not set</span>'}</div>`;
+    const slot = s => { const x = look.wear?.[s.id], d = x && c().wear[x.id], col = x && (x.color || d?.color), shownCol = col === 'robe' || col === 'hair' ? now[col] : col;
+      return `<label for="wear-${s.id}">${esc(s.name)}</label><div class="row"><select id="wear-${s.id}" data-change="wear" data-k="${s.id}">${opt('', 'Not set', !x)}${opt('none', 'None', x?.id === 'none')}${Object.values(c().wear).filter(i => i.slot === s.id).map(i => opt(i.id, i.name, x?.id === i.id)).join('')}</select>${d?.color ? `<input type="color" id="wc-${s.id}" aria-label="${esc(s.name)} colour" data-change="wearcolor" data-k="${s.id}" value="${esc(shownCol || '#888888')}">${x.color ? `<button class="quiet" data-do="unwear" data-v="${s.id}">Reset</button>` : ''}` : ''}</div>`; };
+    return `<div class="slots">${colours.map(([k, n]) => dye(k, n)).join('')}${c().rule.looks.slots.map(slot).join('')}</div>`;
+  }
+  /** What to call one bed among many. */
+  const placeName = o => { const same = w().s.objects.filter(x => x.type === o.type), r = w().s.rooms.find(r => r.id === w().ground.roomAt(o.x, o.y)); return `${c().objects[o.type].name}${same.length > 1 ? ` ${same.indexOf(o) + 1}` : ''}, ${r ? c().rooms[r.type].name.toLowerCase() : 'outdoors'}`; };
   const topicName = t => esc(c().topics[t].name);
   const reqText = t => list((c().topics[t].requires || []).map(r => `${w().rankName(r.level).toLowerCase()} ${topicName(r.topic)}`));
   const first = p => esc(p.name.split(' ')[0]);
@@ -45,6 +72,9 @@ export function panels(ui) {
     return { t, share, say, bad };
   }
 
+  /** Who a tag is given to, in words. */
+  const rule = t => { const a = t.auto || {}, r = [...(a.kinds || []).map(k => k === 'staff' ? 'all staff' : `all ${k}s`), ...(a.roles || []).map(id => w().role(id)?.name.toLowerCase() || 'a deleted role'), ...(a.people || []).map(id => `the ${c().people[id].name.toLowerCase()} who founded the school`), ...(a.deeds ? ['anyone with a book or discovery to their name'] : []), ...(a.level ? [`anyone who has reached ${c().rule.ranks.find(x => x.id === a.level)?.name.toLowerCase()} in something`] : [])]; const s = r.length ? list(r) : 'only people you pick'; return esc(s[0].toUpperCase() + s.slice(1)); };
+
   const views = {
     build() {
       const W = w(), cats = {};
@@ -59,35 +89,82 @@ export function panels(ui) {
     },
 
     people() {
-      const W = w(), s = W.s, beds = s.objects.filter(o => c().objects[o.type].tags?.includes('bed')).length;
-      const line = p => `<button class="item" data-do="person" data-v="${p.id}"><span class="pic">${face(p, '')}</span><span><strong>${esc(p.name)}</strong> <small class="soft">${esc(c().roles[p.role].name)}, ${Math.floor(W.age(p))}${W.frail(p) ? ' <span class="warn">frail</span>' : ''}</small><p>${doing(p)}</p></span><span style="width:64px">${bar(W.mood(p), W.mood(p) < 35 ? 'var(--rose)' : 'var(--leaf)')}</span></button>`;
-      return head('People') + `<div class="bd"><p class="soft">${s.people.length} ${s.people.length === 1 ? 'person' : 'people'}, ${beds} ${beds === 1 ? 'bed' : 'beds'}. The bar shows spirits: low spirits slow every task.</p>
-      ${s.people.slice().sort((a, b) => (a.kind > b.kind ? 1 : a.kind < b.kind ? -1 : W.age(b) - W.age(a))).map(line).join('')}
+      const W = w(), s = W.s, f = ui.find, beds = s.objects.filter(o => c().objects[o.type].tags?.includes('bed')).length, who = shown(), all = who.length === s.people.length;
+      const mine = p => W.tagsOf(p).filter(t => !W.covered(p, t));
+      const line = p => `<button class="item" data-do="person" data-v="${p.id}"><span class="pic">${face(p, '')}</span><span><strong>${esc(p.name)}</strong> <small class="soft">${f.by === 'role' ? '' : esc(W.role(p.role).name) + ', '}${Math.floor(W.age(p))}${W.frail(p) ? ' <span class="warn">frail</span>' : ''}</small><p>${doing(p)}</p>${mine(p).length ? `<span class="chips">${mine(p).map(t => tagChip(t)).join('')}</span>` : ''}</span><span style="width:64px">${bar(W.mood(p), W.mood(p) < 35 ? 'var(--rose)' : 'var(--leaf)')}</span></button>`;
+      const chip = (id, name, n, color) => `<button data-do="filter" data-v="${esc(id)}" aria-pressed="${f.tags.includes(id)}" class="pill" style="--c:${esc(color)}">${esc(name)} <small>${n}</small></button>`;
+      const tags = W.tagList().map(t => [t, s.people.filter(p => W.hasTag(p, t)).length]).filter(([t, n]) => n || f.tags.includes(t.id));
+      const alerts = [['!low', 'Low spirits', p => W.mood(p) < 35], ['!bed', 'No bed', bedless], ['!own', 'Own timetable', p => Object.keys(p.own).length]].map(([id, n, t]) => [id, n, s.people.filter(t).length]).filter(([id, , n]) => n || f.tags.includes(id));
+      const roles = W.roleList().filter(r => W.holders(r.id).length || f.role === r.id), given = W.tagList().filter(t => who.some(p => p.tags.includes(t.id)));
+      let last = null;
+      return head('People') + `<div class="bd">${nav('people')}<p class="soft">${count(s.people.length)}, ${beds} ${beds === 1 ? 'bed' : 'beds'}. The bar shows spirits: low spirits slow every task.</p>
+      <div class="row"><input type="text" id="find" data-change="find" placeholder="Find by name" aria-label="Find by name" value="${esc(f.text)}" autocomplete="off"><select id="findrole" aria-label="Show role" data-change="findrole">${opt('', 'Every role', !f.role)}${roles.map(r => opt(r.id, r.name, f.role === r.id)).join('')}</select></div>
+      <div class="chips" style="margin:8px 0">${tags.map(([t, n]) => chip(t.id, t.name, n, t.color || '#fff')).join('')}${alerts.map(([id, n, k]) => chip(id, n, k, 'var(--rose)')).join('')}</div>
+      <div class="row"><label for="findby" class="soft small" style="flex:none">Arrange by</label><select id="findby" data-change="findby">${[['role', 'Role'], ['name', 'Name'], ['age', 'Age'], ['mood', 'Lowest spirits']].map(([k, n]) => opt(k, n, f.by === k)).join('')}</select>${all ? '' : '<button class="quiet" style="flex:none" data-do="unfilter">Show everyone</button>'}</div>
+      <div class="now"><label for="bulk">Change ${all ? 'everyone' : `the ${count(who.length)} shown`}</label><div class="row" style="margin-top:6px"><select id="bulk" data-change="bulk">${opt('', 'Choose a change', !ui.bulk)}<optgroup label="Give the role">${W.roleList().filter(r => W.available(r)).map(r => opt('role:' + r.id, r.name, ui.bulk === 'role:' + r.id)).join('')}</optgroup><optgroup label="Add the tag">${W.tagList().map(t => opt('give:' + t.id, t.name, ui.bulk === 'give:' + t.id)).join('')}</optgroup>${given.length ? `<optgroup label="Take off the tag">${given.map(t => opt('take:' + t.id, t.name, ui.bulk === 'take:' + t.id)).join('')}</optgroup>` : ''}</select><button class="go" data-do="bulk" ${ui.bulk && who.length ? '' : 'disabled'}>Apply</button></div></div>
+      ${who.map(p => { const h = f.by === 'role' && p.role !== last ? `<h3>${esc(W.role(p.role).name)}</h3>` : ''; last = p.role; return h + line(p); }).join('') || '<p class="soft">Nobody matches.</p>'}
       <h3>At the gate this year</h3>${s.candidates.length ? s.candidates.map(p => {
         const t = c().people[p.template], knows = Object.entries(p.know).filter(k => W.rank(k[1]) >= 0);
         return `<div class="item"><span class="pic">${face(p, '')}</span><span><strong>${esc(p.name)}</strong> <small class="soft">${esc(t.name)}, ${Math.floor(W.age(p))}</small><p>${[p.kind === 'scholar' ? `${talent(p.talent)} mind` : '', ...p.traits.map(x => esc(c().traits[x].name)), p.loves.length ? `drawn to ${esc(p.loves[0])}` : '', p.wage ? `${p.wage} coin a season` : ''].filter(Boolean).join(', ')}</p>${knows.length ? `<p>Knows ${list(knows.map(([k, v]) => `${topicName(k)} (${W.rankName(v).toLowerCase()})`))}</p>` : ''}</span><button data-do="recruit" data-v="${p.id}" ${W.canPay(t.cost) ? '' : 'disabled'}>Take in<br><small>${cost(t.cost)}</small></button></div>`;
       }).join('') : '<p class="soft">Nobody is waiting. New faces arrive each spring.</p>'}</div>`;
     },
 
+    roles() {
+      const W = w();
+      return head('People') + `<div class="bd">${nav('roles')}<p class="soft">A role is a timetable. Change it, and everyone who holds it changes with it.</p><button class="go" data-do="newrole">New role</button><div style="height:10px"></div>
+      ${W.roleList().filter(r => W.available(r)).map(r => `<button class="item two" data-do="go" data-v="role" data-id="${esc(r.id)}"><span><strong>${esc(r.name)}</strong><p>${daySummary(r)}</p></span><small class="soft">${count(W.holders(r.id).length)}</small></button>`).join('')}</div>`;
+    },
+    role() {
+      const W = w(), r = W.role(ui.edit); if (!r) return views.roles(); const who = W.holders(r.id), tasks = Object.values(c().tasks).filter(t => !t.hidden && W.available(t) && r.kinds.every(k => W.canDo(k, t)));
+      const kinds = [['scholar', 'Scholars'], ['staff', 'Staff'], ['scholar,staff', 'Anyone']], own = who.filter(p => Object.keys(p.own).length), can = W.s.people.filter(p => p.role !== r.id && r.kinds.includes(p.kind));
+      return head(esc(r.name)) + `<div class="bd">${back('roles', 'All roles')}
+      <div class="slots"><label for="name-role">Name</label><input type="text" id="name-role" data-change="rolename" maxlength="40" value="${esc(r.name)}"><label for="kinds">For</label><select id="kinds" data-change="rolekinds">${kinds.map(([k, n]) => opt(k, n, k.split(',').length === r.kinds.length && r.kinds.every(x => k.split(',').includes(x)), who.some(p => !k.split(',').includes(p.kind)))).join('')}</select></div>
+      <h3>Timetable</h3><div class="slots">${SLOTS.map(k => slotRow(k, r.day[k], tasks, 'roleslot', 'roletopic')).join('')}</div>
+      <h3>${count(who.length)} in this role</h3>${own.length ? `<p class="soft small">${esc(list(own.map(first)))} ${own.length === 1 ? 'has' : 'have'} some hours of their own, and those stay as they are.</p>` : ''}
+      ${who.map(p => `<button class="item" data-do="person" data-v="${p.id}"><span class="pic">${face(p, '')}</span><span><strong>${esc(p.name)}</strong><p>${doing(p)}</p></span></button>`).join('')}
+      ${can.length ? `<select id="hold" aria-label="Give this role to somebody" data-change="hold">${opt('', 'Give this role to…', true)}${can.map(p => opt(p.id, `${p.name}, ${W.role(p.role).name.toLowerCase()}`)).join('')}</select>` : ''}
+      <p style="margin-top:20px" class="row wrap"><button data-do="newrole" data-v="${esc(r.id)}">Copy to a new role</button>${W.s.roles[r.id] ? `<button class="quiet" data-do="droprole" data-v="${esc(r.id)}">${ui.sure === 'r' + r.id ? 'Yes, do it' : c().roles[r.id] ? 'Put back the original' : 'Delete this role'}</button>` : ''}</p></div>`;
+    },
+    tags() {
+      const W = w(), l = W.tagList();
+      return head('People') + `<div class="bd">${nav('tags')}<p class="soft">Tags sort people into groups, such as houses or staff. A tag can also dress everyone who has it. Where two tags disagree, the lower one in this list wins.</p><button class="go" data-do="newtag">New tag</button><div style="height:10px"></div>
+      ${l.map((t, i) => `<div class="item tagrow"><button data-do="go" data-v="tag" data-id="${esc(t.id)}">${tagChip(t)}<p>${rule(t)}</p></button><small class="soft">${W.s.people.filter(p => W.hasTag(p, t)).length}</small><span class="row"><button aria-label="Move ${esc(t.name)} up" data-do="shift" data-v="${esc(t.id)}" data-by="-1" ${i ? '' : 'disabled'}>↑</button><button aria-label="Move ${esc(t.name)} down" data-do="shift" data-v="${esc(t.id)}" data-by="1" ${i < l.length - 1 ? '' : 'disabled'}>↓</button></span></div>`).join('')}
+      ${Object.values(W.s.tags).some(t => t.gone) ? '<p style="margin-top:14px"><button class="quiet" data-do="restoretags">Bring back the deleted standard tags</button></p>' : ''}</div>`;
+    },
+    tag() {
+      const W = w(), t = W.tag(ui.edit); if (!t) return views.tags(); const a = t.auto || {}, who = W.s.people.filter(p => W.hasTag(p, t)), can = W.s.people.filter(p => !W.hasTag(p, t));
+      const parts = Object.entries(a), now = !parts.length ? '' : parts.length === 1 && (!Array.isArray(parts[0][1]) || parts[0][1].length === 1) ? `${parts[0][0]}:${[].concat(parts[0][1])[0]}` : 'keep:';
+      const rules = [['', 'Only people I pick'], ...(now === 'keep:' ? [['keep:', rule(t)]] : []), ['kinds:staff', 'All staff'], ['kinds:scholar', 'All scholars'], ['deeds:1', 'Anyone with a book or discovery to their name'], ...c().rule.ranks.slice(1).map(r => [`level:${r.id}`, `Anyone who has reached ${r.name.toLowerCase()} in something`])];
+      return head(esc(t.name)) + `<div class="bd">${back('tags', 'All tags')}
+      <div class="slots"><label for="name-tag">Name</label><div class="row"><input type="text" id="name-tag" data-change="tagname" maxlength="30" value="${esc(t.name)}"><input type="color" id="tagcolor" aria-label="Tag colour" data-change="tagcolor" value="${esc(t.color || '#ffffff')}"></div>
+      <label for="tagauto">Given to</label><select id="tagauto" data-change="tagauto">${rules.map(([v, n]) => opt(v, n, v === now)).join('')}<optgroup label="Everyone in the role">${W.roleList().filter(r => W.available(r) || now === `roles:${r.id}`).map(r => opt(`roles:${r.id}`, r.name, now === `roles:${r.id}`)).join('')}</optgroup></select></div>
+      <h3>What they wear</h3><p class="soft small">Anything not set is left as it was.</p>${lookEditor(t.look || {}, {}, [['robe', 'Robe'], ['hair', 'Hair']])}
+      <h3>${count(who.length)}</h3>${who.map(p => `<div class="item"><span class="pic">${face(p, '')}</span><span><strong>${esc(p.name)}</strong><p>${esc(W.role(p.role).name)}</p></span>${W.covered(p, t) ? '<small class="soft">by rule</small>' : `<button data-do="untag" data-v="${esc(t.id)}" data-id="${p.id}">Take off</button>`}</div>`).join('')}
+      ${can.length ? `<select id="member" aria-label="Give this tag to somebody" data-change="member">${opt('', 'Give this tag to…', true)}${can.map(p => opt(p.id, p.name)).join('')}</select>` : ''}
+      <p style="margin-top:20px"><button class="quiet" data-do="droptag" data-v="${esc(t.id)}">${ui.sure === 't' + t.id ? 'Yes, delete it' : 'Delete this tag'}</button></p></div>`;
+    },
+
     person() {
       const W = w(), p = W.person(ui.sel?.id); if (!p) return null;
       const R = c().rule, age = W.age(p), exp = W.expectedAge(), sch = p.kind === 'scholar';
       const tasks = Object.values(c().tasks).filter(t => !t.hidden && (sch || !t.scholars) && W.available(t));
-      const opt = (id, name, on) => `<option value="${esc(id)}" ${on ? 'selected' : ''}>${esc(name)}</option>`;
-      const slot = k => { const s = p.slots[k], [a, b] = R.time.slots[k], pick = c().tasks[s.task].picksTopic;
-        return `<label for="s-${k}"><strong>${k[0].toUpperCase() + k.slice(1)}</strong><br><small class="soft">${a} to ${b}</small></label><div class="row"><select id="s-${k}" data-change="slot" data-k="${k}">${['mind', 'work', undefined].map(g => `<optgroup label="${{ mind: 'Magic', work: 'Work' }[g] || 'Other'}">${tasks.filter(t => t.group === g).map(t => opt(t.id, t.name, t.id === s.task)).join('')}</optgroup>`).join('')}</select>${pick ? `<select aria-label="Topic" data-change="topic" data-k="${k}">${opt('', 'Choose for me', !s.topic)}${Object.keys(c().topics).filter(t => W.found(t)).map(t => opt(t, c().topics[t].name, t === s.topic)).join('')}</select>` : ''}</div>`; };
       let parts = [], total = null, label = '';
       if (p.act?.at && p.act.topic) { const k = c().tasks[p.act.task].kind, o = W.object(p.act.obj); if (k === 'study') { const q = studyRate(W, p, p.act.topic, o); parts = q.parts; total = q.rate; label = 'Learning speed'; } if (k === 'research') { const q = researchRate(W, p, p.act.topic, o); parts = q.parts; total = q.rate; label = 'Research speed'; } }
       const know = Object.keys(p.know).filter(t => p.know[t] >= 1).sort((a, b) => p.know[b] - p.know[a]);
-      const role = Object.values(c().roles).filter(r => r.kinds.includes(p.kind) && W.available(r)).sort((a, b) => a.order - b.order);
-      const same = SLOTS.every(k => p.slots[k].task === c().roles[p.role].day[k].task);
+      const role = W.roleList().filter(r => W.canHold(p, r) || r.id === p.role), own = SLOTS.filter(k => p.own[k]);
+      const auto = W.tagsOf(p).filter(t => W.covered(p, t)), byHand = W.tagsOf(p).filter(t => !W.covered(p, t));
+      const spots = Object.entries(c().rule.places).map(([tag, r]) => ({ tag, r, all: W.s.objects.filter(o => c().objects[o.type].tags?.includes(tag)) })).filter(x => x.all.length && (x.tag === 'bed' || p.places[x.tag] || SLOTS.some(k => { const t = c().tasks[p.slots[k].task]; return t.at === x.tag || c().tasks[t.otherwise]?.at === x.tag; })));
       const draft = p.draft ? `<p class="soft">Writing a book on ${topicName(p.draft.topic)}: ${Math.floor(p.draft.done / p.draft.hours * 100)}% done.</p>` : '';
       return head(esc(p.name)) + `<div class="bd"><div class="row">${face(p)}<div class="grow"><div>${esc(W.titleOf(p))}, ${Math.floor(age)} years old</div><div class="soft small">${sch ? `${talent(p.talent)} mind` : `${p.wage} coin a season`}${p.loves.length ? `, drawn to ${esc(p.loves[0])}` : ''}</div>
         <div class="chips" style="margin-top:6px">${p.traits.map(t => `<span class="chip" title="${esc(c().traits[t].blurb)}">${esc(c().traits[t].name)}</span>`).join('')}${W.frail(p) ? '<span class="chip warn">Growing frail</span>' : ''}</div></div></div>
+      <div class="chips" style="margin-top:10px">${auto.map(t => tagChip(t)).join('')}${byHand.map(t => tagChip(t, `<button data-do="untag" data-v="${esc(t.id)}" data-id="${p.id}" aria-label="Take off ${esc(t.name)}">×</button>`)).join('')}</div>
+      <div class="row" style="margin-top:8px"><select id="addtag" aria-label="Add a tag" data-change="addtag">${opt('', 'Add a tag…', true)}${W.tagList().filter(t => !W.hasTag(p, t)).map(t => opt(t.id, t.name)).join('')}${opt('new', 'New tag')}</select><button style="flex:none" data-do="dress" aria-expanded="${!!ui.dressing}">Name and looks</button></div>
+      ${ui.dressing ? `<div class="now"><div class="slots"><label for="rename">Name</label><input type="text" id="rename" data-change="rename" maxlength="40" value="${esc(p.name)}"></div><div style="height:6px"></div>${lookEditor(p.style, ui.view.dress(p), [['robe', 'Robe'], ['hair', 'Hair'], ['skin', 'Skin']])}<p class="soft small" style="margin:8px 0 0">Choices here beat anything a tag gives. "Not set" leaves it to their tags.</p></div>` : ''}
       <div class="now"><strong>${doing(p)}</strong>${p.why ? `<div class="warn small">${esc(p.why)}</div>` : ''}${total != null ? `<div class="why"><span>${label}</span><b class="gold">${total.toFixed(2)}×</b>${parts.map(x => `<span class="soft">${esc(x.label)}${x.detail ? ` <span title="${esc(x.detail)}">(${esc(x.detail)})</span>` : ''}</span><b class="${x.mult < .8 ? 'warn' : x.mult > 1.1 ? 'good' : ''}">${x.mult.toFixed(2)}×</b>`).join('')}</div>` : ''}</div>${draft}
       ${sch ? `<h3>A lifetime</h3>${lifeCurve(R, age, exp)}` : ''}
       <h3>Needs</h3><div class="needs">${Object.entries(p.needs).map(([n, v]) => `${icon(c().needs[n].icon)}<div><span>${esc(c().needs[n].name)}</span>${bar(v, v < 25 ? 'var(--rose)' : v < 50 ? 'var(--gold)' : 'var(--leaf)')}</div><span class="soft">${Math.round(v)}</span>`).join('')}</div>
-      <h3>Timetable</h3><div class="row" style="margin-bottom:10px"><label for="role" class="soft">Role</label><select id="role" data-change="role">${same ? '' : '<option selected value="">Own timetable</option>'}${role.map(r => opt(r.id, r.name, same && r.id === p.role)).join('')}</select></div><div class="slots">${SLOTS.map(slot).join('')}</div>
+      <h3>Timetable</h3><div class="row" style="margin-bottom:10px"><label for="role" class="soft">Role</label><select id="role" data-change="role">${role.map(r => opt(r.id, r.name, r.id === p.role)).join('')}</select><button style="flex:none" data-do="go" data-v="role" data-id="${esc(p.role)}">Edit role</button></div>${own.length ? `<p class="soft small">${esc(p.name.split(' ')[0])} has their own ${list(own)}, whatever the role says. <button class="quiet" style="min-height:0;padding:0" data-do="follow" data-v="${p.id}">Follow the role again</button></p>` : ''}<div class="slots">${SLOTS.map(k => slotRow(k, p.slots[k], tasks, 'slot', 'topic')).join('')}</div>
+      ${spots.length ? `<h3>Places of their own</h3><div class="slots">${spots.map(({ tag, r, all }) => { const x = W.placeFor(p, tag), chosen = x?.by === 'you' ? x.id : 0, self = x?.by === 'self' && W.object(x.id); return `<label for="place-${tag}">${esc(r.name)}</label><select id="place-${tag}" data-change="place" data-k="${tag}">${opt('', self ? `Their choice: ${placeName(self)}` : r.share ? 'Any that is free' : 'None yet', !chosen)}${all.map(o => { const by = W.owners(o.id).filter(q => q !== p); return opt(o.id, placeName(o) + (by.length ? ` (${list(by.map(q => q.name.split(' ')[0]))})` : ''), o.id === chosen); }).join('')}</select>`; }).join('')}</div>` : ''}
       ${know.length ? `<h3>Knowledge</h3><p class="soft small">Each box is a level, and each takes more training than the last. The white mark is the most they ever knew: unused knowledge fades.</p><div class="know">${know.map(t => { const fade = W.s.t - (p.fresh[t] ?? -1e9) > R.decay.graceDays * 24 && p.know[t] > (p.peak[t] || 0) * R.decay.floor + .1; return `<div><span>${topicName(t)}</span><strong>${esc(W.rankName(p.know[t]))}</strong>${levels(p.know[t], FIELD(c().topics[t].field), p.peak[t])}<small class="soft">${toNext(p.know[t])}</small>${fade ? '<small class="warn">fading</small>' : ''}</div>`; }).join('')}</div>` : ''}
       ${p.deeds.length ? `<h3>Remembered for</h3>${p.deeds.map(d => `<div>${esc(d)}</div>`).join('')}` : ''}
       ${!c().people[p.template].loyal ? `<p style="margin-top:22px"><button class="quiet" data-do="dismiss" data-v="${p.id}">${ui.sure === 'p' + p.id ? 'Yes, send them away' : 'Ask them to leave'}</button></p>` : ''}</div>`;
@@ -138,11 +215,12 @@ export function panels(ui) {
     },
 
     object() {
-      const W = w(), o = W.object(ui.sel?.id); if (!o) return null; const d = c().objects[o.type], users = W.s.people.filter(p => p.act?.obj === o.id), back = W.refund(d), room = W.ground.roomAt(o.x, o.y);
+      const W = w(), o = W.object(ui.sel?.id); if (!o) return null; const d = c().objects[o.type], users = W.s.people.filter(p => p.act?.obj === o.id), again = W.refund(d), place = W.placeTag(o), room = W.ground.roomAt(o.x, o.y);
       const helps = (d.boosts || []).map(b => `${c().tasks[b.task].name} +${Math.round(b.add * 100)}%`);
       return head(esc(d.name)) + `<div class="bd"><div class="row"><span class="pic in" style="width:84px;height:84px;display:grid;place-items:center;border-radius:4px">${img(d.sprite)}</span><p class="grow">${esc(d.blurb)}</p></div>
       ${helps.length ? `<p class="good" style="margin-top:12px">${room >= 0 ? 'Helps everyone in this room' : 'Helps whoever uses it'}: ${esc(list(helps))}.</p>` : ''}${users.length ? `<p style="margin-top:12px">In use by ${esc(list(users.map(p => p.name)))}.</p>` : ''}
-      <div class="row wrap" style="margin-top:14px"><button data-do="move">Move it</button><button data-do="scrap">Sell for ${Object.entries(back).map(([r, n]) => `${n} ${esc(c().resources[r].name.toLowerCase())}`).join(', ')}</button></div></div>`;
+      ${place ? (() => { const own = W.owners(o.id), n = d.seats || 1, share = c().rule.places[place].share; return `<h3>Belongs to</h3>${Array.from({ length: Math.min(n, own.length + 1) }, (_, i) => { const q = own[i]; return `<select id="owner-${i}" aria-label="Belongs to" data-change="place" data-k="o${i}" data-was="${q?.id || 0}" style="margin-bottom:6px">${opt(0, 'Nobody in particular', !q)}${W.s.people.filter(p => p === q || !own.includes(p)).sort((a, b) => a.name.localeCompare(b.name)).map(p => opt(p.id, p.name + (p === q && W.placeFor(p, place)?.by === 'self' ? ', their own choice' : ''), p === q)).join('')}</select>`; }).join('')}<p class="soft small">${share ? 'Others may use it while its owner is elsewhere, and give it up when they come back.' : 'Kept for its owner. Nobody else will use it.'}</p>`; })() : ''}
+      <div class="row wrap" style="margin-top:14px"><button data-do="move">Move it</button><button data-do="scrap">Sell for ${Object.entries(again).map(([r, n]) => `${n} ${esc(c().resources[r].name.toLowerCase())}`).join(', ')}</button></div></div>`;
     },
     room() {
       const W = w(), r = W.s.rooms.find(r => r.id === ui.sel?.id); if (!r) return null; const d = c().rooms[r.type];
@@ -152,7 +230,7 @@ export function panels(ui) {
     },
     grave() { const g = w().s.graves[ui.sel?.id]; return g ? head(esc(g.name)) + `<div class="bd"><p>Died in year ${g.year}, aged ${g.age}.</p>${g.deeds.map(d => `<p>${esc(d)}.</p>`).join('') || '<p>Kept the school running, so that others could think.</p>'}</div>` : null; },
   };
-  return { views, questState, face, icon, topicName };
+  return { views, questState, face, icon, topicName, shown };
 }
 
 export const talent = t => t >= 1.35 ? 'Rare' : t >= 1.15 ? 'Brilliant' : t >= 1 ? 'Sharp' : t >= .88 ? 'Steady' : 'Slow';

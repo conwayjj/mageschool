@@ -1,0 +1,17 @@
+{
+  "name": "Cooks",
+  "color": "#ffffff",
+  "order": 50,
+  "auto": {
+    "roles": [
+      "cook"
+    ]
+  },
+  "look": {
+    "wear": {
+      "hat": {
+        "id": "chefs-hat"
+      }
+    }
+  }
+}

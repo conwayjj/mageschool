@@ -3,9 +3,11 @@
   "learning.json",
   "life.json",
   "names.json",
+  "places.json",
   "research.json",
   "time.json",
   "titles.json",
+  "wardrobe.json",
   "world.json"
  ],
  "resources": [
@@ -171,6 +173,27 @@
   "prodigy.json",
   "scholar.json"
  ],
+ "tags": [
+  "accomplished.json",
+  "authors.json",
+  "cooks.json",
+  "healers.json",
+  "masters.json",
+  "staff.json",
+  "students.json"
+ ],
+ "wear": [
+  "beard.json",
+  "chefs-hat.json",
+  "flower-crown.json",
+  "medal.json",
+  "pointed-hat.json",
+  "round-glasses.json",
+  "scarf.json",
+  "scholars-cap.json",
+  "soft-cap.json",
+  "straw-hat.json"
+ ],
  "sprites": [
   "alembic.png",
   "archive.png",
@@ -265,6 +288,13 @@
   "wall-stone.png",
   "wall-timber-cap.png",
   "wall-timber.png",
-  "water.png"
+  "water.png",
+  "wear-chefs-hat.png",
+  "wear-flower-crown.png",
+  "wear-glasses.png",
+  "wear-medal.png",
+  "wear-scarf.png",
+  "wear-scholars-cap.png",
+  "wear-straw-hat.png"
  ]
 }

@@ -1,25 +1,26 @@
 // The simulation. No drawing, no page code, and no content: every number and
 // name comes from the content registry, so this file also runs under Node.
-import { curve, clamp, makeRandom } from './util.js';
+import { curve, clamp, makeRandom, SLOTS } from './util.js';
 import { Ground } from './map.js';
 import { check, applyEffects } from './effects.js';
 import { migrate } from './migrate.js';
 import { BEHAVIOURS } from './behaviours.js';
+import { Roster } from './roster.js';
 
-export const SLOTS = ['morning', 'afternoon', 'evening'];
+export { SLOTS };
 
 export class World {
   constructor(content, state) {
-    this.c = content; this.s = migrate(state); this.random = makeRandom(state);
+    this.c = content; this.s = migrate(state, content); this.random = makeRandom(state);
     this.listeners = []; this.memo = new Map();
     this.ground = new Ground(this);
   }
 
   static create(content, scenarioId, seed = (Math.random() * 1e9) | 0) {
     const sc = content.scenarios[scenarioId], s = {
-      version: 2, scenario: scenarioId, seed, t: sc.startHour ?? 6, nextId: 1, res: {}, renown: sc.renown || 0,
+      version: 3, scenario: scenarioId, seed, t: sc.startHour ?? 6, nextId: 1, res: {}, renown: sc.renown || 0,
       people: [], rooms: [], objects: [], topics: {}, books: [], goal: sc.goal || null, log: [], graves: [], departed: [],
-      candidates: [], pending: [], cooldown: {}, flags: {}, buffs: [], done: {}, orders: { ...sc.orders }, surplus: {}, over: null, won: false,
+      candidates: [], pending: [], cooldown: {}, flags: {}, buffs: [], done: {}, roles: {}, tags: {}, orders: { ...sc.orders }, surplus: {}, over: null, won: false,
     };
     const w = new World(content, s);
     for (const r of Object.keys(content.resources)) s.res[r] = sc.resources[r] || 0;
@@ -131,16 +132,26 @@ export class World {
   /** The best free object with a tag, judged by its surroundings and the walk. */
   findObject(p, tag, task, bonus) {
     let best = null, score = -1e9;
+    const rule = this.c.rule.places[tag], own = this.placeFor(p, tag), taken = new Map(), kept = new Map();
+    for (const q of this.s.people) if (q !== p) for (const x of Object.values(q.places)) { taken.set(x.id, (taken.get(x.id) || 0) + 1); if (x.by === 'you') kept.set(x.id, (kept.get(x.id) || 0) + 1); }
+    if (own?.by === 'you') { // a place the player chose: anyone borrowing it gets up
+      const o = this.object(own.id), seats = this.c.objects[o.type].seats || 1;
+      if (p.act?.obj !== o.id) for (const q of this.s.people) if (this.usersOf(o.id) >= seats && q !== p && q.act?.obj === o.id && !Object.values(q.places).some(x => x.id === o.id)) { q.act.left = 0; q.act.obj = null; }
+      if (p.act?.obj === o.id || this.usersOf(o.id) < seats) return o;
+    }
     for (const o of this.s.objects) {
       const def = this.c.objects[o.type];
       if (!def.tags?.includes(tag)) continue;
-      const mine = p.act?.obj === o.id;
+      const mine = p.act?.obj === o.id, spoken = own?.id !== o.id && (taken.get(o.id) || 0) >= (def.seats || 1);
+      // Only the player's word shuts others out. A bed somebody merely settled into can be borrowed, so a shortage is shared.
+      if (spoken && (kept.get(o.id) || 0) >= (def.seats || 1) && !this.c.rule.places[this.placeTag(o)]?.share) continue;
       if (!mine && this.usersOf(o.id) >= (def.seats || 1)) continue;
       const room = this.ground.roomAt(o.x, o.y);
       const sc = (def.quality || 0) + this.surroundings(room, task, o).mult * 2 + (bonus ? bonus(room, o) : 0)
-        - (Math.abs(o.x - p.x) + Math.abs(o.y - p.y)) * 0.03 + (mine ? 0.3 : 0);
+        - (Math.abs(o.x - p.x) + Math.abs(o.y - p.y)) * 0.03 + (mine ? 0.3 : 0) + (own?.id === o.id ? 0.5 : 0) - (spoken ? 0.5 : 0);
       if (sc > score) { score = sc; best = o; }
     }
+    if (rule?.keep && best && own?.by !== 'you' && !(taken.get(best.id) >= (this.c.objects[best.type].seats || 1))) p.places[tag] = { id: best.id, by: 'self' }; // people settle into a bed, and keep it
     return best;
   }
 
@@ -200,7 +211,7 @@ export class World {
       id: 0, template, kind: tp.kind, title: tp.name, name: over.name || `${R.pick(pool.length ? pool : names.first)} ${R.pick(names.last)}`,
       born: this.s.t / 24 - age * this.daysPerYear, lifespan: 0,
       talent: over.talent ?? clamp((tp.talent[0] + tp.talent[1]) / 2 + R.normal() * (tp.talent[1] - tp.talent[0]) / 4 + Math.min(0.12, this.s.renown / 1500), 0.6, 1.6),
-      traits: over.traits || [], loves: over.loves || [], know: {}, peak: {}, fresh: {}, needs: {}, role: null, slots: {},
+      traits: over.traits || [], loves: over.loves || [], know: {}, peak: {}, fresh: {}, needs: {}, role: null, slots: {}, own: {}, tags: [], places: {}, style: over.style || {},
       wage: tp.wage || 0, look: over.look || { robe: R.pick(looks.robes), skin: R.pick(looks.skins), hair: R.pick(looks.hairs) },
       x: 0, y: 0, path: [], move: 0, act: null, low: 0, draft: null, deeds: [], joined: this.year, why: '',
     };
@@ -218,7 +229,6 @@ export class World {
     p.id = this.s.nextId++; [p.x, p.y] = at || this.c.rule.map.gate; p.path = []; p.act = null; p.joined = this.year;
     this.s.people.push(p); return p;
   }
-  setRole(p, role) { p.role = role; for (const k of SLOTS) p.slots[k] = { topic: null, ...this.c.roles[role].day[k] }; if (p.act) p.act.left = 0; }
 
   /** Titles are earned: by age, and by how many topics someone has mastered. */
   titleOf(p) {
@@ -264,7 +274,7 @@ export class World {
     }
     if (!p.act || p.act.left <= 0 || p.act.slot !== this.slot) this.decide(p);
     if (p.path.length) {
-      p.move += dt * this.c.rule.life.walk;
+      const L = this.c.rule.life; p.move += dt * (p.act && this.c.tasks[p.act.task].need ? L.hurry : L.walk); // nobody dawdles on the way to bed or supper
       while (p.move >= 1 && p.path.length) { [p.x, p.y] = p.path.shift(); p.move--; }
       if (p.path.length) { if (!p.act || !this.c.tasks[p.act.task].wander || p.act.obj) return; }
       else p.move = 0;
@@ -366,7 +376,7 @@ export class World {
   refund(def) { return Object.fromEntries(Object.entries(def.cost || {}).map(([r, n]) => [r, Math.floor(n * this.c.rule.refund)])); }
   removeObject(o) {
     this.pay(this.refund(this.c.objects[o.type]), 1); this.s.objects.splice(this.s.objects.indexOf(o), 1);
-    this.wake(o.id); this.changedMap();
+    this.wake(o.id); for (const p of this.s.people) this.vacate(p, o.id); this.changedMap();
   }
   removeRoom(r) {
     if (this.s.objects.some(o => this.ground.roomAt(o.x, o.y) === r.id)) return 'Empty the building first';
@@ -464,3 +474,4 @@ export class World {
   }
   chooseGoal(topic) { this.s.goal = topic; for (const p of this.s.people) if (p.act) p.act.left = Math.min(p.act.left, 0.2); this.checkMilestones(); }
 }
+Object.assign(World.prototype, Roster);

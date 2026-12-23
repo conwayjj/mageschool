@@ -16,7 +16,7 @@ const sheet = (w, h) => { const c = document.createElement('canvas'); c.width = 
 
 export class View {
   constructor(canvas, sprites) {
-    this.canvas = canvas; this.g = canvas.getContext('2d'); this.sprites = sprites; this.people = new Map();
+    this.canvas = canvas; this.g = canvas.getContext('2d'); this.sprites = sprites; this.people = new Map(); this.tints = new Map();
     this.zoom = 3; this.cx = 23.5 * T; this.cy = 18 * T; this.ghost = null; this.selected = null; this.sparks = [];
     this.dark = sheet(1, 1); new ResizeObserver(() => this.resize()).observe(canvas); this.resize();
   }
@@ -87,21 +87,41 @@ export class View {
   }
   stamp(g, d, o) { const i = this.sprites[d.sprite]; if (i) g.drawImage(i, o.x * T + (d.size[0] * T - i.width >> 1), (o.y + d.size[1]) * T - i.height); }
 
-  /** A person's sprite sheet: grey layers, tinted by their colours. */
+  /** Colours a sprite: grey pixels take the colour, and anything already coloured stays as it was drawn. */
+  tinted(name, tint) {
+    const img = this.sprites[name]; if (!img || !tint) return img;
+    const key = name + tint, hit = this.tints.get(key); if (hit) return hit;
+    const l = sheet(img.width, img.height), q = l.getContext('2d'); q.drawImage(img, 0, 0);
+    const d = q.getImageData(0, 0, l.width, l.height), n = parseInt(tint.slice(1), 16), rgb = [n >> 16, n >> 8 & 255, n & 255];
+    for (let i = 0; i < d.data.length; i += 4) if (d.data[i] === d.data[i + 1] && d.data[i] === d.data[i + 2]) for (let k = 0; k < 3; k++) d.data[i + k] = d.data[i + k] * rgb[k] / 255;
+    q.putImageData(d, 0, 0); if (this.tints.size > 400) this.tints.clear(); this.tints.set(key, l); return l;
+  }
+  /** Everything that decides how somebody is drawn. */
+  dress(p) {
+    const age = this.w.age(p), look = this.w.lookOf(p);
+    if (!look.dyed) look.hair = age > 66 ? '#f2f0f6' : age > 58 ? '#b9b4c4' : look.hair;
+    if (!look.wear.beard && age > 66 && p.id % 2 && this.w.c.wear.beard) look.wear.beard = { id: 'beard' };
+    return look;
+  }
+  /** Changes whenever a portrait would look different. */
+  lookKey(p) { return JSON.stringify(this.dress(p)); }
+  /** A person's sprite sheet: layers, tinted by their colours, with what they wear on top. */
   body(p) {
-    const age = this.w.age(p), old = age > 58, elder = age > 66, hat = p.kind === 'staff' ? 'cap' : p.deeds.length || p.template === 'founder' ? 'hat' : '';
-    const key = [p.look.robe, p.look.skin, p.look.hair, old, elder, hat, p.id % 2].join();
+    const look = this.dress(p), key = JSON.stringify(look);
     let c = this.people.get(key); if (c) return c;
     c = sheet(48, 96); const g = c.getContext('2d'); // 8 empty rows above each pose leave room for a hat
-    const tinted = (i, tint, h = i.height) => { const l = sheet(i.width, i.height), q = l.getContext('2d'); q.drawImage(i, 0, 0); if (tint) { q.globalCompositeOperation = 'multiply'; q.fillStyle = tint; q.fillRect(0, 0, i.width, h); q.globalCompositeOperation = 'destination-in'; q.drawImage(i, 0, 0); } return l; };
-    const layer = (n, tint) => { const i = this.sprites['person-' + n]; if (!i) return; const l = tinted(i, tint); for (let r = 0; r < 3; r++) g.drawImage(l, 0, r * 24, 48, 24, 0, r * 32 + 8, 48, 24); };
-    const hair = elder ? '#f2f0f6' : old ? '#b9b4c4' : p.look.hair;
-    layer('robe', p.look.robe); layer('skin', p.look.skin); layer('hair', hair); layer('line'); if (elder && p.id % 2) layer('beard', hair);
-    const top = hat && this.sprites['person-' + hat];
-    if (top) { const l = tinted(top, hat === 'hat' ? p.look.robe : null, 7); for (let r = 0; r < 3; r++) for (let f = 0; f < 3; f++) g.drawImage(l, f * 16, r * 32 + (f === 1 ? 0 : 1) + (hat === 'hat' ? 0 : 7)); }
+    const layer = (n, tint) => { const l = this.tinted(n, tint); if (l) for (let r = 0; r < 3; r++) g.drawImage(l, 0, r * 24, 48, 24, 0, r * 32 + 8, 48, 24); };
+    layer('person-robe', look.robe); layer('person-skin', look.skin); layer('person-hair', look.hair); layer('person-line');
+    for (const slot of this.w.c.rule.looks.slots) {
+      const x = look.wear[slot.id], d = x && this.w.c.wear[x.id]; if (!d) continue;
+      const pick = x.color || d.color, tint = pick === 'robe' || pick === 'hair' ? look[pick] : pick, img = this.sprites[d.sprite]; if (!img) continue;
+      if (img.width >= 48) layer(d.sprite, tint); // drawn for every direction and step
+      else for (let r = 0; r < 3; r++) for (let f = 0; f < 3; f++) g.drawImage(this.tinted(d.sprite, tint), f * 16, r * 32 + (f === 1 ? 0 : 1) + (d.y || 0)); // one picture, sitting on the head
+    }
     if (this.people.size > 200) this.people.clear();
     this.people.set(key, c); return c;
   }
+
   /** Where someone is right now, between tiles, and which way they face. */
   pose(p) {
     let x = p.x, y = p.y, row = 0, flip = false, walk = false;
@@ -112,6 +132,7 @@ export class View {
     else if (p.act && this.w.c.tasks[p.act.task].wander) flip = p.id % 2 === 1, row = p.id % 3 ? 0 : 2;
     return { x, y, row, flip, walk };
   }
+  hatted(p) { const h = this.w.lookOf(p).wear.hat; return h && h.id !== 'none'; }
   drawPerson(g, p, time) {
     const w = this.w, q = this.pose(p), sheet_ = this.body(p), task = p.act && w.c.tasks[p.act.task], asleep = p.act?.at && task.asleep;
     const small = w.age(p) < 14 ? 3 : 0, X = Math.round(q.x * T), Y = Math.round(q.y * T) + 15 - 24;
@@ -128,7 +149,7 @@ export class View {
     if (small) { g.drawImage(sheet_, f * 16, q.row * 32, 16, 22, 0, Y - 8 + small, 16, 22); g.drawImage(sheet_, f * 16, q.row * 32 + 22 + small, 16, 10 - small, 0, Y + 14 + small, 16, 10 - small); }
     else g.drawImage(sheet_, f * 16, q.row * 32, 16, 32, 0, Y - 8, 16, 32);
     g.restore();
-    return { x: X + 8, y: Y + small - (p.deeds.length || p.template === 'founder' ? 8 : 1) };
+    return { x: X + 8, y: Y + small - (this.hatted(p) ? 8 : 1) };
   }
 
   draw(time, speed) {
@@ -157,7 +178,8 @@ export class View {
     const g = this.g, s = this.selected; g.strokeStyle = '#fff'; g.lineWidth = 1;
     if (s.kind === 'object') { const o = this.w.object(s.id); if (!o) return; const [a, b] = this.w.c.objects[o.type].size; g.strokeRect(o.x * T - .5, o.y * T - .5, a * T + 1, b * T + 1); }
     if (s.kind === 'room') { const r = this.w.s.rooms.find(r => r.id === s.id); if (!r) return; const [a, b] = this.w.c.rooms[r.type].size; g.strokeRect(r.x * T - .5, r.y * T - 8.5, a * T + 1, b * T + 9); }
-    if (s.kind === 'person') { const h = heads.find(h => h[0].id === s.id); if (!h) return; const { x, y } = h[1]; g.fillStyle = '#ffd34a'; const b = y - 17; g.fillRect(x - 3, b, 6, 1); g.fillRect(x - 2, b + 1, 4, 1); g.fillRect(x - 1, b + 2, 2, 1); }
+    if (s.kind === 'person') { const h = heads.find(h => h[0].id === s.id); if (!h) return;
+      g.strokeStyle = '#ffd34a'; for (const pl of Object.values(h[0].places)) { const o = this.w.object(pl.id); if (o) { const [a, b] = this.w.c.objects[o.type].size; g.strokeRect(o.x * T - .5, o.y * T - .5, a * T + 1, b * T + 1); } } const { x, y } = h[1]; g.fillStyle = '#ffd34a'; const b = y - 17; g.fillRect(x - 3, b, 6, 1); g.fillRect(x - 2, b + 1, 4, 1); g.fillRect(x - 1, b + 2, 2, 1); }
   }
   bubble(p, at, time, speed) {
     const g = this.g, t = p.act && this.w.c.tasks[p.act.task]; if (!t || !p.act.at || (p.path.length && !t.wander) || t.id === this.w.c.rule.life.idle) return;

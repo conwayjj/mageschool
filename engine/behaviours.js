@@ -192,6 +192,7 @@ export const BEHAVIOURS = {
       const others = room => w.s.people.filter(q => q !== p && q.act && w.c.tasks[q.act.task].kind === 'teach' && roomOf(w, q) === room).length;
       const value = room => room < 0 ? -9 : seats(room) * w.surroundings(room, 'study').mult + w.surroundings(room, 'teach').mult - others(room) * 2;
       const lectern = place(w, p, task, task.at, value);
+      if (!lectern.why && w.placeFor(p, task.at)?.id === lectern.obj) return lectern;
       let best = w.s.rooms[0].id, bv = -1e9;
       for (const r of w.s.rooms) { const v = value(r.id); if (v > bv) { bv = v; best = r.id; } }
       if (!lectern.why && value(w.ground.roomAt(...lectern.to)) >= bv - 0.5) return lectern;

@@ -7,6 +7,7 @@ export function curve(points, x) {
   }
   return points.at(-1)[1];
 }
+export const SLOTS = ['morning', 'afternoon', 'evening'];
 export const clamp = (v, a, b) => v < a ? a : v > b ? b : v;
 
 /** Seeded random numbers, with the seed kept in the save. */

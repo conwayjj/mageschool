@@ -1,0 +1,11 @@
+{
+  "name": "Masters",
+  "color": "#8a80a8",
+  "order": 70,
+  "auto": {
+    "level": "master"
+  },
+  "look": {
+    "robe": "#443d57"
+  }
+}

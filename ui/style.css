@@ -75,7 +75,7 @@ button.item:hover:not(:disabled){background:var(--raise)}
 .why{display:grid;grid-template-columns:1fr auto;gap:2px 12px;font-size:14px;margin-top:6px}
 .why b{font-variant-numeric:tabular-nums;font-weight:400;text-align:right}
 .now{background:var(--raise);border-radius:4px;padding:11px 13px;margin:12px 0}
-.port{width:64px;height:72px;image-rendering:pixelated;background:#6bb04c;border-radius:4px;flex:none}
+.port{width:64px;height:80px;image-rendering:pixelated;background:#6bb04c;border-radius:4px;flex:none}
 .chips{display:flex;gap:6px;flex-wrap:wrap}
 .chip{background:var(--raise);border-radius:3px;padding:3px 8px;font-size:14px}
 .curve{width:100%;height:112px;display:block}
@@ -122,3 +122,17 @@ label.check{display:flex;gap:10px;align-items:flex-start;padding:8px 0}label.che
   .speed button{min-width:38px}
 }
 @media(prefers-reduced-motion:reduce){*{animation:none!important}}
+
+/* roles, tags and looks */
+input[type=text]{background:#25152d;border:1px solid var(--line);border-radius:4px;padding:8px;min-height:42px;width:100%}
+input[type=color]{width:52px;height:42px;padding:3px;background:#25152d;border:1px solid var(--line);border-radius:4px;flex:none;cursor:pointer}
+.tabs{margin-bottom:12px}.tabs button[aria-pressed=true]{background:var(--ink);color:#35213f}
+.tag{display:inline-flex;gap:6px;align-items:center}
+.tag::before,.pill::before{content:"";width:10px;height:10px;border-radius:2px;background:var(--c);flex:none}
+.tag button{min-height:0;padding:0 5px;background:none;box-shadow:none;font-size:17px;line-height:1}
+.pill{display:inline-flex;gap:6px;align-items:center;min-height:34px;padding:4px 10px;font-size:14px}.pill small{color:var(--soft)}
+.pill[aria-pressed=true]{background:var(--ink);color:#35213f}.pill[aria-pressed=true] small{color:#35213f}
+button.item.two{grid-template-columns:1fr auto}
+.tagrow{grid-template-columns:1fr auto auto}.tagrow>button{background:none;box-shadow:none;text-align:left;padding:4px 0}.tagrow .row{gap:4px}.tagrow .row button{min-width:38px;padding:4px}
+.pic canvas{width:48px;height:60px;max-width:none;max-height:none;align-self:start}
+.row>button{flex:none}.row>label{flex:none}

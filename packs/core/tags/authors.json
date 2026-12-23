@@ -1,0 +1,17 @@
+{
+  "name": "Authors",
+  "color": "#f4e3b8",
+  "order": 40,
+  "auto": {
+    "roles": [
+      "author"
+    ]
+  },
+  "look": {
+    "wear": {
+      "face": {
+        "id": "round-glasses"
+      }
+    }
+  }
+}

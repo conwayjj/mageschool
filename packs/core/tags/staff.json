@@ -1,0 +1,17 @@
+{
+  "name": "Staff",
+  "color": "#c9b79a",
+  "order": 10,
+  "auto": {
+    "kinds": [
+      "staff"
+    ]
+  },
+  "look": {
+    "wear": {
+      "hat": {
+        "id": "soft-cap"
+      }
+    }
+  }
+}

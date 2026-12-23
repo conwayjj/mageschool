@@ -25,7 +25,7 @@ Packs load after the base game, and later packs win.
 
 ## Sprites
 
-One tile is 16 by 16 pixels. An object two tiles wide is 32 pixels wide. It can be taller than its footprint: sprites stand on the bottom edge and rise from there. People are layers (`person-robe`, `person-skin`, `person-hair`, `person-line`, `person-beard`), each a sheet of 3 columns (step, stand, step) by 3 rows (front, back, side) of 16 by 24. Draw robe, skin and hair in greys, because the game tints them.
+One tile is 16 by 16 pixels. An object two tiles wide is 32 pixels wide. It can be taller than its footprint: sprites stand on the bottom edge and rise from there. People are layers (`person-robe`, `person-skin`, `person-hair`, `person-line`, `person-beard`), each a sheet of 3 columns (step, stand, step) by 3 rows (front, back, side) of 16 by 24. Draw robe, skin and hair in greys: grey pixels take on the person's colours, and coloured pixels stay as drawn.
 
 ## Kinds of content
 
@@ -70,12 +70,23 @@ The levels are `basic`, `intermediate`, `advanced`, `master` and `transcendent`.
 
 Both lists live in `engine/effects.js`. A new entry there is one line, and every pack can then use it.
 
+### tags
+A label for a group of people, which can also dress them. `color` is its dot in the lists. `auto` gives it by rule, and any one part is enough: `kinds`, `roles`, `people` (each a list), `deeds` (a number of books and discoveries) or `level` (reached in any magic). Leave `auto` out for a tag the player hands out, such as a house. `look` can set `robe`, `hair` and `wear`: `{ "robe": "#c2483f", "wear": { "hat": { "id": "chefs-hat" } } }`. Where two tags disagree, the higher `order` wins. Players can change all of this in the game, and their changes live in the save.
+
+### wear
+Hats, glasses, scarves and so on. `slot` is `hat`, `face`, `neck` or `beard`, or your own, added to `looks.slots` in a rules file. `sprite` is one of two shapes:
+- 16 by 16: one picture that sits on the head in every direction. `y` moves it down.
+- 48 by 72: a sheet laid out like the people layers, for things that look different from each side.
+
+Grey pixels take the item's `color`, which can be a colour, `robe` or `hair`. Leave `color` out if the item should never be tinted.
+
 ### The rest
 - `resources`: name, icon, buy and sell price.
 - `needs`: how fast each drains, and who has it.
-- `roles`: ready-made timetables.
+- `roles`: the timetables a school starts with. `kinds` is who can hold one: `scholar`, `staff` or both.
 - `traits`: multipliers in `mods`: `learn`, `teach`, `research`, `write`, `work`, `forget`, `drain.<need>`; and `years` of life.
 - `people`: who turns up at the gate, at what age, for what cost and wage, and `when`.
 - `milestones`: the hints in the corner, and their rewards.
 - `scenarios`: the starting place, people and stores.
+- `rules/places.json`: which object tags a person can be given as their own. `keep` makes people settle into one by themselves, and `share` lets others borrow it.
 - `rules`: every balance number, including the age curves, names and seasons. All files here merge into one, so a mod can change a single number: put it in a file with a new name, such as `rules/mymod.json`.

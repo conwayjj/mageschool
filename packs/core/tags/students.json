@@ -1,0 +1,14 @@
+{
+  "name": "Students",
+  "color": "#d9574c",
+  "order": 30,
+  "auto": {
+    "roles": [
+      "student",
+      "apprentice"
+    ]
+  },
+  "look": {
+    "robe": "#c2483f"
+  }
+}

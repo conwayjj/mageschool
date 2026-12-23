@@ -3,7 +3,7 @@ import { CONDITIONS, EFFECTS } from './effects.js';
 // Loads content packs. The engine knows the KINDS of content below and nothing
 // about any particular bed, spell or event: those all live in packs/.
 export const KINDS = ['rules', 'resources', 'needs', 'topics', 'objects', 'rooms', 'tasks',
-  'roles', 'traits', 'events', 'milestones', 'scenarios', 'people'];
+  'roles', 'traits', 'events', 'milestones', 'scenarios', 'people', 'tags', 'wear'];
 
 const clone = o => JSON.parse(JSON.stringify(o));
 
@@ -108,5 +108,17 @@ export function validate(c) {
     for (const t of s.known) need(s.file, 'topics', t);
     bag(s.file, s.resources); need(s.file, 'topics', s.goal);
   }
+  const slots = c.rule.looks?.slots || [];
+  for (const x of Object.values(c.wear)) {
+    if (!x.sprite) out.push(`${x.file}: "sprite" is missing`); sprite(x.file, x.sprite);
+    if (!slots.some(s => s.id === x.slot)) out.push(`${x.file}: unknown slot "${x.slot}" (choose from ${slots.map(s => s.id).join(', ')})`);
+  }
+  for (const t of Object.values(c.tags)) {
+    for (const r of t.auto?.roles || []) need(t.file, 'roles', r);
+    for (const r of t.auto?.people || []) need(t.file, 'people', r);
+    if (t.auto?.level && !c.rule.ranks.some(r => r.id === t.auto.level)) out.push(`${t.file}: unknown level "${t.auto.level}"`);
+    for (const [slot, x] of Object.entries(t.look?.wear || {})) { if (x.id !== 'none') need(t.file, 'wear', x.id); if (!slots.some(s => s.id === slot)) out.push(`${t.file}: unknown slot "${slot}"`); }
+  }
+  for (const t of Object.keys(c.rule.places || {})) tag('rules', t);
   return out;
 }

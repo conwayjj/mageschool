@@ -1,0 +1,37 @@
+{
+  "places": {
+    "bed": {
+      "name": "Bed",
+      "keep": true,
+      "share": false
+    },
+    "desk": {
+      "name": "Desk",
+      "share": true
+    },
+    "lectern": {
+      "name": "Lectern",
+      "share": true
+    },
+    "clinic": {
+      "name": "Healer's couch",
+      "share": true
+    },
+    "charmbench": {
+      "name": "Charm bench",
+      "share": true
+    },
+    "still": {
+      "name": "Still",
+      "share": true
+    },
+    "stove": {
+      "name": "Stove",
+      "share": true
+    },
+    "garden": {
+      "name": "Garden plot",
+      "share": true
+    }
+  }
+}

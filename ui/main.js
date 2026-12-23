@@ -1,5 +1,6 @@
 import { loadContent } from '../engine/registry.js';
 import { World } from '../engine/world.js';
+import { migrate } from '../engine/migrate.js';
 import { View, loadSprites } from './view.js';
 import { panels, esc } from './panels.js';
 
@@ -12,8 +13,8 @@ const read = async p => { if (!bundle) return fetchJSON(p); const f = (await bun
 const imageURL = async p => bundle ? URL.createObjectURL(new Blob([Uint8Array.from(atob((await bundle).images[p]), c => c.charCodeAt(0))], { type: 'image/png' })) : p;
 const store = { get: k => { try { return localStorage.getItem(k); } catch { return null; } }, set: (k, v) => { try { localStorage.setItem(k, v); return true; } catch { return false; } } };
 
-const ui = { world: null, view: null, open: null, sel: null, cat: 'Living', topic: null, speed: 1, last: 1, sure: null, place: null, down: false, modals: [] };
-const { views, questState, icon, topicName } = panels(ui);
+const ui = { find: { text: '', tags: [], role: '', by: 'role' }, bulk: '', edit: null, world: null, view: null, open: null, sel: null, cat: 'Living', topic: null, speed: 1, last: 1, sure: null, place: null, down: false, modals: [] };
+const { views, questState, icon, topicName, shown } = panels(ui);
 
 // ---- saving ---------------------------------------------------------------
 const pack = () => JSON.stringify({ game: 'mageschool', packs: ui.world.c.packs.map(p => p.id), state: ui.world.s });
@@ -29,12 +30,16 @@ function mend(c, s) {
   s.books = s.books.filter(b => !b.topic || c.topics[b.topic]); if (!c.topics[s.goal]) s.goal = null;
   s.pending = s.pending.filter(e => c.events[e.event]); s.candidates = s.candidates.filter(p => c.people[p.template]);
   s.people = s.people.filter(p => c.people[p.template]);
+  // A school's own roles keep working when a pack takes a task or topic away.
+  for (const r of Object.values(s.roles)) for (const [k, sl] of Object.entries(r.day)) { if (!c.tasks[sl.task]) r.day[k] = { task: c.rule.life.idle }; if (sl.topic && !c.topics[sl.topic]) sl.topic = null; }
+  const role = id => s.roles[id] || c.roles[id], tag = id => (s.tags[id] || c.tags[id]) && !s.tags[id]?.gone;
   for (const p of [...s.people, ...s.candidates]) {
     for (const bag of [p.know, p.peak]) for (const t of Object.keys(bag)) if (!c.topics[t]) delete bag[t];
     for (const n of Object.keys(p.needs)) if (!c.needs[n]) delete p.needs[n];
     for (const n of Object.values(c.needs)) if (!n.kinds || n.kinds.includes(p.kind)) p.needs[n.id] ??= 75;
-    p.traits = p.traits.filter(t => c.traits[t]); if (!c.roles[p.role]) p.role = c.people[p.template].role;
-    for (const [k, sl] of Object.entries(p.slots)) { if (!c.tasks[sl.task]) p.slots[k] = { topic: null, ...c.roles[p.role].day[k] }; if (!c.topics[sl.topic]) sl.topic = null; }
+    p.traits = p.traits.filter(t => c.traits[t]); if (!role(p.role)) { p.role = c.people[p.template].role; p.own = {}; }
+    p.tags = p.tags.filter(tag); for (const [t, x] of Object.entries(p.places)) if (!c.rule.places[t] || !s.objects.some(o => o.id === x.id)) delete p.places[t];
+    for (const [k, sl] of Object.entries(p.slots)) { if (!c.tasks[sl.task]) p.slots[k] = { topic: null, ...role(p.role).day[k] }; if (!c.topics[sl.topic]) sl.topic = null; }
     if (p.draft && !c.topics[p.draft.topic]) p.draft = null;
     p.act = null; p.path = []; p.why = '';
   }
@@ -48,9 +53,9 @@ async function start(packIds, saved) {
   for (const [n, p] of Object.entries(c.sprites)) c.sprites[n] = await imageURL(p);
   const sprites = await loadSprites(c);
   if (c.problems.length) console.warn('Content problems:\n' + c.problems.join('\n'));
-  ui.world = saved ? new World(c, mend(c, saved)) : World.create(c, Object.keys(c.scenarios)[0]);
+  ui.world = saved ? new World(c, mend(c, migrate(saved, c))) : World.create(c, Object.keys(c.scenarios)[0]);
   ui.world.listeners.push(heard);
-  if (ui.view) ui.view.sprites = sprites, ui.view.people.clear(); else ui.view = new View($('land'), sprites);
+  if (ui.view) ui.view.sprites = sprites, ui.view.people.clear(), ui.view.tints.clear(); else ui.view = new View($('land'), sprites);
   ui.view.setWorld(ui.world); ui.view.key = '';
   const r = ui.world.s.rooms[0], d = r && c.rooms[r.type].size; if (r) { ui.view.cx = (r.x + d[0] / 2) * 16; ui.view.cy = (r.y + d[1] / 2 + 1) * 16; }
   ui.modals = []; ui.open = null; ui.sel = null; ui.place = null; ui.view.selected = null; ui.view.ghost = null; ui.speed = saved ? 0 : 1; ui.day = ui.world.day;
@@ -90,7 +95,7 @@ function toast(text, kind = 'note') {
 
 // ---- drawing the page -------------------------------------------------------
 const setHTML = (el, html) => { if (el._h === html) return false; el._h = html; el.innerHTML = html; return true; };
-function show(name, keep) { ui.open = ui.open === name && !keep ? null : name; if (!['person', 'object', 'room', 'grave'].includes(name)) { ui.sel = null; ui.view.selected = null; } ui.sure = null; stopPlacing(); $('panel')._h = null; draw(true); $('panel').querySelector('.bd')?.scrollTo(0, 0); }
+function show(name, keep) { ui.open = ui.open === name && !keep ? null : name; if (!['person', 'object', 'room', 'grave'].includes(name)) { ui.sel = null; ui.view.selected = null; } ui.sure = null; if (name === 'people') ui.bulk = ''; stopPlacing(); $('panel')._h = null; draw(true); $('panel').querySelector('.bd')?.scrollTo(0, 0); }
 function select(sel) { ui.sel = sel; ui.view.selected = sel; ui.open = sel ? sel.kind : null; ui.sure = null; $('panel')._h = null; draw(true); }
 
 function draw(force) {
@@ -120,7 +125,7 @@ function panel(force) {
   if (focus) [...el.querySelectorAll('button,select,input')].find(e => focus[2] ? e.id === focus[2] : e.dataset.do === focus[0] && e.dataset.v === focus[1])?.focus({ preventScroll: true });
   faces(el);
 }
-function faces(el) { for (const c of el.querySelectorAll('[data-face]')) { const id = +c.dataset.face, p = ui.world.person(id) || ui.world.s.candidates.find(p => p.id === id); if (!p || c._d) continue; c._d = 1; const g = c.getContext('2d'); g.clearRect(0, 0, 16, 18); g.drawImage(ui.view.body(p), 16, 4, 16, 18, 0, 0, 16, 18); } }
+function faces(el) { for (const c of el.querySelectorAll('[data-face]')) { const id = +c.dataset.face, p = ui.world.person(id) || ui.world.s.candidates.find(p => p.id === id); if (!p) continue; const g = c.getContext('2d'); g.clearRect(0, 0, 16, 20); g.drawImage(ui.view.body(p), 16, 2, 16, 20, 0, 0, 16, 20); } }
 function links() {
   const box = $('tree'), svg = $('links'), b = box.getBoundingClientRect(); let d = '';
   svg.setAttribute('width', box.scrollWidth); svg.setAttribute('height', box.scrollHeight);
@@ -160,20 +165,63 @@ const acts = {
   move: () => { const o = ui.world.object(ui.sel.id); stopPlacing(); ui.place = { kind: 'objects', type: o.type, move: o.id }; $('land').classList.add('placing'); ghostAt(o.x, o.y); if (innerWidth <= 800) ui.open = null; draw(true); },
   scrap: () => { ui.world.removeObject(ui.world.object(ui.sel.id)); select(null); },
   raze: () => { const why = ui.world.removeRoom(ui.world.s.rooms.find(r => r.id === ui.sel.id)); if (why) toast(why, 'warn'); else select(null); },
+  // Roles, tags, looks and places
+  go: (v, b) => { ui.edit = b.dataset.id || null; ui.sel = null; ui.view.selected = null; ui.open = v; ui.sure = null; draw(true); $('panel').querySelector('.bd').scrollTop = 0; },
+  filter: v => { const f = ui.find.tags; ui.find.tags = f.includes(v) ? f.filter(t => t !== v) : [...f, v]; draw(true); },
+  unfilter: () => { ui.find = { ...ui.find, text: '', tags: [], role: '' }; draw(true); },
+  bulk: () => {
+    const w = ui.world, [what, id] = ui.bulk.split(':'), who = shown(); if (!id) return;
+    const able = what === 'role' ? who.filter(p => w.canHold(p, w.role(id))) : who, name = what === 'role' ? w.role(id).name : w.tag(id).name, some = n => `${n} ${n === 1 ? 'person' : 'people'}`;
+    for (const p of able) if (what === 'role') w.setRole(p, id); else if (what === 'give') w.giveTag(p, id); else w.takeTag(p, id);
+    toast((what === 'role' ? `${name} is now the role of ${some(able.length)}.` : what === 'give' ? `Tagged ${some(able.length)}: ${name}.` : `Took ${name} off ${some(able.length)}.`) + (able.length < who.length ? ` ${some(who.length - able.length)} cannot hold that role.` : '')); ui.bulk = ''; draw(true);
+  },
+  newrole: v => { ui.edit = ui.world.newRole(v || 'student').id; ui.open = 'role'; draw(true); $('name-role')?.select(); },
+  droprole: v => { if (ui.sure !== 'r' + v) { ui.sure = 'r' + v; return draw(true); } ui.world.dropRole(v); ui.sure = null; if (!ui.world.role(v)) { ui.open = 'roles'; ui.edit = null; } draw(true); },
+  newtag: v => { const t = ui.world.newTag(), p = ui.world.person(+v); if (p) ui.world.giveTag(p, t.id); ui.sel = null; ui.view.selected = null; ui.edit = t.id; ui.open = 'tag'; draw(true); $('name-tag')?.select(); },
+  droptag: v => { if (ui.sure !== 't' + v) { ui.sure = 't' + v; return draw(true); } ui.world.dropTag(v); ui.find.tags = ui.find.tags.filter(t => t !== v); ui.sure = null; ui.open = 'tags'; ui.edit = null; draw(true); },
+  restoretags: () => { ui.world.restoreTags(); draw(true); },
+  shift: (v, b) => { ui.world.shiftTag(v, +b.dataset.by); draw(true); },
+  untag: (v, b) => { ui.world.takeTag(ui.world.person(+b.dataset.id), v); draw(true); },
+  follow: v => { ui.world.followRole(ui.world.person(+v)); draw(true); },
+  dress: () => { ui.dressing = !ui.dressing; draw(true); },
+  undye: v => { delete looks()[v]; relook(); }, unwear: v => { delete looks().wear?.[v]?.color; relook(); },
   save: () => toast(save() ? 'Saved.' : 'This browser would not store the save. Copy it instead.'),
   export: () => { const t = pack(); $('savetext').value = t; (navigator.clipboard?.writeText(t) || Promise.reject()).then(() => toast('Copied.'), () => { $('savetext').select(); toast('Select the text and copy it.'); }); },
   import: () => { try { const d = JSON.parse($('savetext').value); if (d.game !== 'mageschool' || !d.state?.people) throw 0; start(d.packs, d.state).then(save).catch(fail); } catch { toast('That does not look like a MageSchool save.', 'warn'); } },
   newgame: () => { if (ui.sure !== 'new') { ui.sure = 'new'; return draw(true); } save(); ui.sure = null; title(); },
 };
+/** The look being edited: a tag's, or one person's own. */
+function looks() { const w = ui.world; return ui.open === 'tag' ? w.editTag(ui.edit, {}).look ||= {} : w.person(ui.sel?.id).style; }
+function relook() { ui.world.tagCache = null; draw(true); }
 document.addEventListener('click', e => { const b = e.target.closest('[data-do]'); if (b && ui.world) acts[b.dataset.do](b.dataset.v, b); });
 document.addEventListener('change', e => {
   const k = e.target.dataset.change, v = e.target.value, w = ui.world; if (!k || !w) return; const p = w.person(ui.sel?.id), slot = e.target.dataset.k;
+  if (k === 'find') return; // handled as it is typed
+  if (k === 'findrole') ui.find.role = v; if (k === 'findby') ui.find.by = v; if (k === 'bulk') ui.bulk = v;
+  if (k === 'rename') w.rename(p, v);
+  if (k === 'addtag' && v) { if (v === 'new') return acts.newtag(p.id); w.giveTag(p, v); }
+  if (k === 'place') { const q = slot.startsWith('o') ? w.person(+v || +e.target.dataset.was) : p; if (slot.startsWith('o')) { const o = w.object(ui.sel.id), t = w.placeTag(o), was = w.person(+e.target.dataset.was); if (was) w.vacate(was, o.id); if (+v) w.assign(q, t, o.id); } else w.assign(p, slot, v ? +v : null); }
+  if (k === 'wear') { const l = looks(); l.wear ||= {}; if (v) l.wear[slot] = { ...(l.wear[slot]?.id === v ? l.wear[slot] : {}), id: v }; else delete l.wear[slot]; w.tagCache = null; }
+  if (k === 'dye') { looks()[slot] = v; w.tagCache = null; }
+  if (k === 'wearcolor') { looks().wear[slot].color = v; w.tagCache = null; }
+  if (k === 'rolename' && v.trim()) w.editRole(ui.edit, { name: v.trim().slice(0, 40) });
+  if (k === 'rolekinds') { const kinds = v.split(','), day = w.role(ui.edit).day; w.editRole(ui.edit, { kinds, day: Object.fromEntries(Object.entries(day).map(([s, x]) => [s, kinds.every(q => w.canDo(q, w.c.tasks[x.task])) ? x : { task: w.c.rule.life.idle }])) }); }
+  if (k === 'roleslot' || k === 'roletopic') { const day = { ...w.role(ui.edit).day }; day[slot] = k === 'roleslot' ? { task: v } : { ...day[slot], topic: v || null }; w.editRole(ui.edit, { day }); }
+  if (k === 'hold' && v) w.setRole(w.person(+v), ui.edit);
+  if (k === 'tagname' && v.trim()) w.editTag(ui.edit, { name: v.trim().slice(0, 30) });
+  if (k === 'tagcolor') w.editTag(ui.edit, { color: v });
+  if (k === 'tagauto') { const [a, b] = v.split(':'); w.editTag(ui.edit, { auto: !v ? null : a === 'keep' ? w.tag(ui.edit).auto : { [a]: a === 'level' ? b : a === 'deeds' ? +b : [b] } }); }
+  if (k === 'member' && v) w.giveTag(w.person(+v), ui.edit);
   if (k === 'role' && v) w.setRole(p, v);
-  if (k === 'slot') { p.slots[slot] = { task: v, topic: null }; if (p.act) p.act.left = 0; }
-  if (k === 'topic') { p.slots[slot].topic = v || null; if (p.act) p.act.left = 0; }
+  if (k === 'slot') { w.setSlot(p, slot, { task: v }); }
+  if (k === 'topic') { w.setSlot(p, slot, { ...p.slots[slot], topic: v || null }); }
   if (k === 'order') w.s.orders[slot] = Math.max(0, +v || 0);
   if (k === 'surplus') { if (v === '') delete w.s.surplus[slot]; else w.s.surplus[slot] = Math.max(0, +v || 0); }
   if (e.target.tagName === 'SELECT') e.target.blur(); draw(true);
+});
+document.addEventListener('input', e => {
+  if (e.target.id !== 'find' || !ui.world) return; const at = e.target.selectionStart; ui.find.text = e.target.value; if (e.isComposing) return;
+  panel(true); $('find').focus(); $('find').setSelectionRange(at, at);
 });
 addEventListener('pointerdown', () => { ui.down = true; }, true); for (const t of ['pointerup', 'pointercancel']) addEventListener(t, () => setTimeout(() => { ui.down = false; }, 0), true);
 

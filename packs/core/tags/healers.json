@@ -1,0 +1,18 @@
+{
+  "name": "Healers",
+  "color": "#5b8fe0",
+  "order": 60,
+  "auto": {
+    "roles": [
+      "healer"
+    ]
+  },
+  "look": {
+    "wear": {
+      "hat": {
+        "id": "pointed-hat",
+        "color": "#4a7fd6"
+      }
+    }
+  }
+}

@@ -1,0 +1,22 @@
+{
+  "looks": {
+    "slots": [
+      {
+        "id": "neck",
+        "name": "Neck"
+      },
+      {
+        "id": "beard",
+        "name": "Beard"
+      },
+      {
+        "id": "face",
+        "name": "Glasses"
+      },
+      {
+        "id": "hat",
+        "name": "Hat"
+      }
+    ]
+  }
+}
