@@ -1,0 +1,23 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>MageSchool</title>
+<meta name="claude:search" content="A pixel-art management game about founding a school of magic. The player starts with one wizard and an apprentice in a hut, sets timetables, builds rooms and furniture, and pushes research across generations before the scholars grow old and forget. Resembles a colony or school builder with a farm-game look.">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible:wght@400;700&family=Pixelify+Sans:wght@500;700&display=swap">
+<meta name="bundle" content="bundle.json">
+<link rel="stylesheet" href="ui/style.css">
+</head>
+<body>
+<canvas id="land" tabindex="0" aria-label="The school grounds. Drag to look around, and select people or furniture to see more."></canvas>
+<header id="top" hidden></header>
+<div id="hint" hidden></div>
+<aside id="panel" hidden aria-label="Details"></aside>
+<nav id="bar" hidden></nav>
+<div id="toasts" role="status"></div>
+<div id="modal" hidden></div>
+<div id="title"><div class="card"><h1>MageSchool</h1><p id="loading">Unpacking the library</p></div></div>
+<script type="module" src="ui/main.js"></script>
+</body>
+</html>
