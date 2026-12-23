@@ -15,9 +15,16 @@ export function migrate(s, c) {
     s.roles = {}; s.tags = {};
     for (const p of [...s.people, ...s.candidates]) {
       const day = c.roles[p.role]?.day; p.own = {}; p.tags = []; p.places = {}; p.style = {};
-      if (day) for (const k of SLOTS) if (p.slots[k].task !== day[k].task || (p.slots[k].topic || null) !== (day[k].topic || null)) p.own[k] = true;
+      if (day) for (const k of SLOTS) if (p.slots[k] && (p.slots[k].task !== day[k].task || (p.slots[k].topic || null) !== (day[k].topic || null))) p.own[k] = true;
     }
     s.version = 3;
+  }
+  // Version 4 added the night to the timetable.
+  if (s.version < 4) {
+    const rest = () => ({ task: c.rule.time.resting, topic: null });
+    for (const p of [...s.people, ...s.candidates]) p.slots.night ||= rest();
+    for (const r of Object.values(s.roles)) r.day.night ||= rest();
+    s.version = 4;
   }
   return s;
 }

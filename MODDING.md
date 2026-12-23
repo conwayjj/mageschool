@@ -83,12 +83,12 @@ Grey pixels take the item's `color`, which can be a colour, `robe` or `hair`. Le
 ### The rest
 - `resources`: name, icon, buy and sell price.
 - `needs`: how fast each drains, and who has it.
-- `roles`: the timetables a school starts with. `kinds` is who can hold one: `scholar`, `staff` or both.
+- `roles`: the timetables a school starts with, as `day`: `morning`, `afternoon`, `evening` and `night`. A part left out is spent asleep. `kinds` is who can hold one: `scholar`, `staff` or both.
 - `traits`: multipliers in `mods`: `learn`, `teach`, `research`, `write`, `work`, `forget`, `drain.<need>`; and `years` of life.
 - `people`: who turns up at the gate, at what age, for what cost and wage, and `when`.
 - `milestones`: the hints in the corner, and their rewards.
 - `scenarios`: the starting place, people and stores.
 - `rules/research.json`: `hideDistant` hides every magic the school could not start on yet, along with the objects it opens. Set it to `false` to show the whole tree.
-- `rules/time.json`: `clock` sets how many real seconds an hour takes and the speed buttons. `pace` is how much an hour of learning, research or work achieves, so a career can be made longer or shorter without changing the clock. Walking speed, in tiles an hour, is `walk` and `hurry` in `rules/life.json`.
+- `rules/time.json`: `slots` are the hours of each part of the timetable. `clock` sets how many real seconds an hour takes, the speed buttons, and how fast time runs while the whole school is asleep. `rise` is how long before the end of the night the well rested get up. `pace` is how much an hour of learning, research or work achieves, so a career can be made longer or shorter without changing the clock. Walking speed, in tiles an hour, is `walk` and `hurry` in `rules/life.json`.
 - `rules/places.json`: which object tags a person can be given as their own. `keep` makes people settle into one by themselves, and `share` lets others borrow it.
 - `rules`: every balance number, including the age curves, names and seasons. All files here merge into one, so a mod can change a single number: put it in a file with a new name, such as `rules/mymod.json`.

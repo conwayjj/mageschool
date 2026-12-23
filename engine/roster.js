@@ -26,7 +26,7 @@ export const Roster = {
   /** Changes a role for everybody who holds it, except in hours they have been given of their own. */
   editRole(id, change) {
     const r = this.s.roles[id] ||= copy(this.c.roles[id]);
-    Object.assign(r, change);
+    Object.assign(r, change, { day: { ...r.day, ...change.day } });
     if (!change.day) return r;
     for (const p of [...this.s.people, ...this.s.candidates]) if (p.role === id) {
       for (const k of SLOTS) if (!p.own[k]) p.slots[k] = { topic: null, ...r.day[k] };

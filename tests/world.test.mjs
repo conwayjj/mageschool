@@ -73,7 +73,7 @@ test('nobody reaches mastery in the hut, however long they study', async () => {
 test('a version 1 save is converted once, and nobody loses a trade they had', async () => {
   const w = await newWorld(3), s = JSON.parse(JSON.stringify(w.s)); s.version = 1; const [a, b] = s.people;
   a.know = { mending: 62, letters: 98 }; a.peak = { mending: 62, letters: 98 }; b.know = { mending: 16 }; b.peak = { mending: 20 };
-  const n = new World(w.c, s), at = p => p.know; assert.equal(n.s.version, 3); assert.equal(n.rankName(at(a).letters), 'Advanced'); assert.equal(n.rankName(at(a).mending), 'Intermediate'); assert.equal(n.rankName(at(b).mending), 'Basic');
+  const n = new World(w.c, s), at = p => p.know; assert.equal(n.s.version, 4); assert.equal(n.rankName(at(a).letters), 'Advanced'); assert.equal(n.rankName(at(a).mending), 'Intermediate'); assert.equal(n.rankName(at(b).mending), 'Basic');
   const again = new World(w.c, JSON.parse(JSON.stringify(n.s))); assert.deepEqual(again.s.people[0].know, n.s.people[0].know);
 });
 
@@ -110,8 +110,8 @@ test('renaming somebody keeps their books and discoveries theirs', async () => {
   const { w, master } = await pair(); w.discover('kindling', master); w.s.books.push({ topic: 'letters', author: master.name, quality: .4, before: [] }); w.rename(master, '  Morgan   Vale '); assert.equal(master.name, 'Morgan Vale'); assert.equal(w.book('letters').author, 'Morgan Vale'); assert.equal(w.s.topics.kindling.finder, 'Morgan Vale'); w.rename(master, '  '); assert.equal(master.name, 'Morgan Vale');
 });
 test('a version 2 save keeps every timetable as it was', async () => {
-  const w = await newWorld(3), s = JSON.parse(JSON.stringify(w.s)); s.version = 2; delete s.roles; delete s.tags; for (const p of [...s.people, ...s.candidates]) for (const k of ['own', 'tags', 'places', 'style']) delete p[k];
-  s.people[1].slots.evening = { task: 'relax', topic: null }; const n = new World(w.c, s); assert.deepEqual(n.s.people[1].own, { evening: true }); n.editRole('apprentice', { day: { ...w.c.roles.apprentice.day, evening: { task: 'forage' } } }); assert.equal(n.s.people[1].slots.evening.task, 'relax'); play(n, 1);
+  const w = await newWorld(3), s = JSON.parse(JSON.stringify(w.s)); s.version = 2; delete s.roles; delete s.tags; for (const p of [...s.people, ...s.candidates]) delete p.slots.night; for (const p of [...s.people, ...s.candidates]) for (const k of ['own', 'tags', 'places', 'style']) delete p[k];
+  s.people[1].slots.evening = { task: 'relax', topic: null }; const n = new World(w.c, s); assert.deepEqual(n.s.people[1].own, { evening: true }); assert.equal(n.s.people[1].slots.night.task, "sleep"); n.editRole('apprentice', { day: { ...w.c.roles.apprentice.day, evening: { task: 'forage' } } }); assert.equal(n.s.people[1].slots.evening.task, 'relax'); play(n, 1);
 });
 test('a building can be renamed, and an empty name puts the old one back', async () => {
   const { w } = await pair(), r = w.s.rooms[0], was = w.roomName(r); w.renameRoom(r, '  Owl   Tower '); assert.equal(w.roomName(r), 'Owl Tower'); assert.equal(new World(w.c, JSON.parse(JSON.stringify(w.s))).roomName(w.s.rooms[0]), 'Owl Tower'); w.renameRoom(r, ' '); assert.equal(w.roomName(r), was); assert.ok(!('name' in r));
@@ -127,4 +127,12 @@ test('teachers and students spend most of a lesson together, not on the way to i
   const step = w.step.bind(w), kind = p => p.act?.at && w.c.tasks[p.act.task].kind;
   w.step = dt => { step(dt); if (!w.slot) return; for (const p of w.s.people) { if (w.c.tasks[p.slots[w.slot].task].kind === 'teach') { due++; if (kind(p) === 'teach') kept++; } } };
   play(w, 6); assert.ok(kept / due > 0.6, `teachers kept ${(kept / due * 100).toFixed(0)}% of their hours`);
+});
+test('the whole school sleeps through the night, and a night worker sleeps by day', async () => {
+  const w = await newWorld(1); play(w, 20); let night = 0, all = 0;
+  const step = w.step.bind(w); w.step = dt => { step(dt); const h = Math.floor(w.hour); if (h >= 23 || h < 5) { night++; if (w.allAsleep()) all++; } }; play(w, 3);
+  assert.ok(all / night > 0.6, `everyone asleep for ${(all / night * 100).toFixed(0)}% of the night`);
+  const p = w.scholars()[0]; w.setSlot(p, 'night', { task: 'study' }); w.setSlot(p, 'morning', { task: 'sleep' }); let studied = 0, slept = 0;
+  for (let i = 0; i < 24 * 4 * 10; i++) { w.s.pending = []; step(.1); if (p.act?.at && w.slot === 'night' && p.act.task === 'study') studied++; if (p.act?.at && w.slot === 'morning' && p.act.task === 'sleep') slept++; }
+  assert.ok(studied > 150 && slept > 100, `${studied} ${slept}`);
 });

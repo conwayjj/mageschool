@@ -45,6 +45,8 @@ export async function loadContent(read, packIds, root = 'packs') {
   c.rule = {};
   for (const r of Object.values(c.rules)) merge(c.rule, clone(r));
   delete c.rule.id; delete c.rule.file;
+  // A role that says nothing about part of the day rests then.
+  for (const r of Object.values(c.roles)) for (const k of Object.keys(c.rule.time?.slots || {})) r.day[k] ||= { task: c.rule.time.resting };
   resolveLevels(c);
   c.problems.push(...validate(c));
   return c;

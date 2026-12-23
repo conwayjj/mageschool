@@ -18,7 +18,7 @@ export class World {
 
   static create(content, scenarioId, seed = (Math.random() * 1e9) | 0) {
     const sc = content.scenarios[scenarioId], s = {
-      version: 3, scenario: scenarioId, seed, t: sc.startHour ?? 6, nextId: 1, res: {}, renown: sc.renown || 0,
+      version: 4, scenario: scenarioId, seed, t: sc.startHour ?? 6, nextId: 1, res: {}, renown: sc.renown || 0,
       people: [], rooms: [], objects: [], topics: {}, books: [], goal: sc.goal || null, log: [], graves: [], departed: [],
       candidates: [], pending: [], cooldown: {}, flags: {}, buffs: [], done: {}, roles: {}, tags: {}, orders: { ...sc.orders }, surplus: {}, over: null, won: false,
     };
@@ -43,7 +43,7 @@ export class World {
   age(p) { return (this.s.t / 24 - p.born) / this.daysPerYear; }
   get slot() {
     const h = this.hour;
-    return SLOTS.find(k => { const [a, b] = this.c.rule.time.slots[k]; return h >= a && h < b; }) || null;
+    return SLOTS.find(k => { const [a, b] = this.c.rule.time.slots[k]; return a < b ? h >= a && h < b : h >= a || h < b; }) || null;
   }
 
   step(dt) {
@@ -163,6 +163,8 @@ export class World {
     for (const r of this.c.topics[goal].requires || []) if (!this.found(r.topic) || this.lost(r.topic)) { const f = this.frontier(r.topic, seen); if (f) return f; }
     return this.found(goal) && !this.lost(goal) ? null : goal;
   }
+  /** Nobody is up, so nothing will happen until somebody is. */
+  allAsleep() { return this.s.people.length > 0 && this.s.people.every(p => p.act?.at && this.c.tasks[p.act.task].asleep); }
   /** Whether the school can see a topic: it has been discovered, or everything it rests on has. */
   inSight(topic) { return !this.c.rule.research.hideDistant || this.found(topic) || (this.c.topics[topic].requires || []).every(r => this.found(r.topic)); }
   /** A school from before distant magic was hidden may be aiming at something it can no longer see. */
@@ -289,7 +291,9 @@ export class World {
   }
 
   decide(p) {
-    const slot = this.slot, order = [];
+    const slot = this.slot, order = [], resting = !!slot && !!this.c.tasks[p.slots[slot].task]?.asleep;
+    // In hours set aside for sleep people stay in bed. The well rested get up a little early, in time for breakfast.
+    const T = this.c.rule.time, rising = resting && (T.slots[slot][1] - this.hour + 24) % 24 <= T.rise;
     p.why = '';
     // The body speaks first, then the timetable, then rest.
     for (const t of Object.values(this.c.tasks)) {
@@ -298,13 +302,13 @@ export class World {
       if (v === undefined) continue;
       const doing = p.act?.task === t.id, until = t.until ?? 95;
       if (v < t.urgent) order.push([v - 100, { task: t.id }]);
-      else if (t.asleep) { if ((!slot && v < until) || (doing && v < 60)) order.push([-20, { task: t.id }]); }
+      else if (t.asleep) { if (resting ? v < until || !rising : doing && v < 60) order.push([-20, { task: t.id }]); }
       else if (t.serves) { if (v < t.below) order.push([-10, { task: t.id }]); }
-      else if (slot && (v < t.below || (doing && v < until))) order.push([v, { task: t.id }]);
+      else if (!resting && (v < t.below || (doing && v < until))) order.push([v, { task: t.id }]);
     }
     order.sort((a, b) => a[0] - b[0]);
     const plans = order.map(o => o[1]);
-    if (slot) plans.push(p.slots[slot]);
+    if (slot && !resting) plans.push(p.slots[slot]);
     plans.push({ task: this.c.rule.life.idle });
     let first = true;
     for (const plan of plans) {

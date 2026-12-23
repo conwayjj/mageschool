@@ -30,6 +30,10 @@
       "evening": [
         18,
         22
+      ],
+      "night": [
+        22,
+        6
       ]
     },
     "clock": {
@@ -39,12 +43,15 @@
         5,
         20,
         100
-      ]
+      ],
+      "asleepHoursPerSecond": 2.5
     },
     "pace": {
       "learn": 0.7,
       "research": 0.75,
       "work": 0.8
-    }
+    },
+    "resting": "sleep",
+    "rise": 1
   }
 }

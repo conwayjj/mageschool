@@ -105,7 +105,7 @@ function draw(force) {
   modal();
   if (!force && ui.down) return;
   const s = w.s, h = Math.floor(w.hour);
-  setHTML($('top'), `<div class="when">${esc(w.season.name)}, year ${w.year}<small>${h % 12 || 12} ${h < 12 ? 'am' : 'pm'}</small></div><div class="stores">${Object.values(w.c.resources).sort((a, b) => a.order - b.order).filter(r => r.id !== 'reagents' || s.res[r.id] >= 1 || w.found('alchemy')).map(r => `<button data-do="tab" data-v="stores" title="${esc(r.name)}" aria-label="${esc(r.name)} ${Math.floor(s.res[r.id])}">${icon(r.icon)}<span class="${s.res[r.id] < 3 ? 'low' : ''}">${Math.floor(s.res[r.id])}</span></button>`).join('')}</div>
+  setHTML($('top'), `<div class="when">${esc(w.season.name)}, year ${w.year}<small>${h % 12 || 12} ${h < 12 ? 'am' : 'pm'}${ui.speed && w.allAsleep() ? ', all asleep' : ''}</small></div><div class="stores">${Object.values(w.c.resources).sort((a, b) => a.order - b.order).filter(r => r.id !== 'reagents' || s.res[r.id] >= 1 || w.found('alchemy')).map(r => `<button data-do="tab" data-v="stores" title="${esc(r.name)}" aria-label="${esc(r.name)} ${Math.floor(s.res[r.id])}">${icon(r.icon)}<span class="${s.res[r.id] < 3 ? 'low' : ''}">${Math.floor(s.res[r.id])}</span></button>`).join('')}</div>
     <div class="speed" role="group" aria-label="Speed">${[0, ...clock().speeds].map(v => `<button data-do="speed" data-v="${v}" aria-pressed="${ui.speed === v}" aria-label="${v ? `Speed ${v}` : 'Pause'}">${v ? v + '×' : '❚❚'}</button>`).join('')}</div>`);
   const q = questState();
   setHTML($('bar'), `<div class="tabs">${[['build', 'Build'], ['people', 'People'], ['magic', 'Magic'], ['library', 'Library'], ['chronicle', 'Chronicle'], ['menu', 'Menu']].map(([k, n]) => `<button data-do="tab" data-v="${k}" aria-pressed="${ui.open === k}">${n}</button>`).join('')}</div>
@@ -271,9 +271,9 @@ addEventListener('keydown', e => {
 let then = performance.now(), page = 0;
 function frame(now) {
   requestAnimationFrame(frame); const real = Math.min(0.1, (now - then) / 1000); then = now; const w = ui.world; if (!w) return;
-  if (ui.speed && !ui.modals.length && !w.s.pending.length && !w.s.over) { let h = real / clock().secondsPerHour * ui.speed; while (h > 0 && !ui.modals.length && !w.s.pending.length) { const d = Math.min(0.1, h); w.step(d); h -= d; } }
+  if (ui.speed && !ui.modals.length && !w.s.pending.length && !w.s.over) { ui.rate = ui.speed / clock().secondsPerHour; if (w.allAsleep()) ui.rate = Math.max(ui.rate, clock().asleepHoursPerSecond); let h = real * ui.rate; const night = w.allAsleep(); while (h > 0 && !ui.modals.length && !w.s.pending.length && (!night || w.allAsleep())) { const d = Math.min(0.1, h); w.step(d); h -= d; } }
   if (w.day !== ui.day || now - (ui.saved || 0) > 60000) { ui.day = w.day; ui.saved = now; save(); }
-  ui.view.draw(now, ui.modals.length ? 0 : ui.speed / clock().secondsPerHour);
+  ui.view.draw(now, ui.modals.length || !ui.speed ? 0 : ui.rate || 0);
   if (now - page > 250) { page = now; draw(); }
 }
 addEventListener('pagehide', save); document.addEventListener('visibilitychange', () => { if (document.hidden) save(); });
