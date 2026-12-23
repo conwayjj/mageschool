@@ -100,6 +100,10 @@ export const Roster = {
     for (const t of Object.values(this.s.topics)) if (t.finder === old) t.finder = name;
   },
 
+  roomName(r) { return r.name || this.c.rooms[r.type].name; },
+  /** An empty name goes back to what the building is. */
+  renameRoom(r, name) { name = name.replace(/\s+/g, ' ').trim().slice(0, 40); if (name && name !== this.c.rooms[r.type].name) r.name = name; else delete r.name; },
+
   // ---- places: a bed, desk or lectern of one's own ---------------------------
   owners(objId) { return this.s.people.filter(p => Object.values(p.places).some(x => x.id === objId)); },
   /** The place somebody has among the objects with a tag. `by` is "you" when the player chose it. */

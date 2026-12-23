@@ -199,6 +199,7 @@ document.addEventListener('change', e => {
   if (k === 'find') return; // handled as it is typed
   if (k === 'findrole') ui.find.role = v; if (k === 'findby') ui.find.by = v; if (k === 'bulk') ui.bulk = v;
   if (k === 'rename') w.rename(p, v);
+  if (k === 'roomname') { const r = w.s.rooms.find(r => r.id === ui.sel?.id); if (r) w.renameRoom(r, v); }
   if (k === 'addtag' && v) { if (v === 'new') return acts.newtag(p.id); w.giveTag(p, v); }
   if (k === 'place') { const q = slot.startsWith('o') ? w.person(+v || +e.target.dataset.was) : p; if (slot.startsWith('o')) { const o = w.object(ui.sel.id), t = w.placeTag(o), was = w.person(+e.target.dataset.was); if (was) w.vacate(was, o.id); if (+v) w.assign(q, t, o.id); } else w.assign(p, slot, v ? +v : null); }
   if (k === 'wear') { const l = looks(); l.wear ||= {}; if (v) l.wear[slot] = { ...(l.wear[slot]?.id === v ? l.wear[slot] : {}), id: v }; else delete l.wear[slot]; w.tagCache = null; }

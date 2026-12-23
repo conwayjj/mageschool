@@ -42,7 +42,7 @@ export function panels(ui) {
     return `<div class="slots">${colours.map(([k, n]) => dye(k, n)).join('')}${c().rule.looks.slots.map(slot).join('')}</div>`;
   }
   /** What to call one bed among many. */
-  const placeName = o => { const same = w().s.objects.filter(x => x.type === o.type), r = w().s.rooms.find(r => r.id === w().ground.roomAt(o.x, o.y)); return `${c().objects[o.type].name}${same.length > 1 ? ` ${same.indexOf(o) + 1}` : ''}, ${r ? c().rooms[r.type].name.toLowerCase() : 'outdoors'}`; };
+  const placeName = o => { const same = w().s.objects.filter(x => x.type === o.type), r = w().s.rooms.find(r => r.id === w().ground.roomAt(o.x, o.y)); return `${c().objects[o.type].name}${same.length > 1 ? ` ${same.indexOf(o) + 1}` : ''}, ${r ? r.name || c().rooms[r.type].name.toLowerCase() : 'outdoors'}`; };
   const topicName = t => esc(c().topics[t].name);
   const reqText = t => list((c().topics[t].requires || []).map(r => `${w().rankName(r.level).toLowerCase()} ${topicName(r.topic)}`));
   const first = p => esc(p.name.split(' ')[0]);
@@ -225,7 +225,7 @@ export function panels(ui) {
     room() {
       const W = w(), r = W.s.rooms.find(r => r.id === ui.sel?.id); if (!r) return null; const d = c().rooms[r.type];
       const lines = Object.values(c().tasks).filter(t => !t.hidden).map(t => ({ t, s: W.surroundings(r.id, t.id) })).filter(x => x.s.parts.length);
-      return head(esc(d.name)) + `<div class="bd"><p>${esc(d.blurb)}</p><h3>What this room is good for</h3>${lines.length ? lines.map(({ t, s }) => `<div class="item" style="grid-template-columns:32px 1fr auto">${icon(t.icon)}<span><strong>${esc(t.name)}</strong><p>${esc(list(s.parts.map(p => p.label)))}</p></span><span class="good">+${Math.round((s.mult - 1) * 100)}%</span></div>`).join('') : '<p class="soft">Nothing in particular yet. Lamps, shelves and tools help everyone who works in the same room. Two different things help more than two of the same.</p>'}
+      return head(esc(W.roomName(r))) + `<div class="bd"><div class="slots" style="margin-bottom:12px"><label for="roomname">Name</label><input type="text" id="roomname" data-change="roomname" maxlength="40" value="${esc(r.name || '')}" placeholder="${esc(d.name)}"></div><p>${r.name ? `${esc(d.name)}. ` : ''}${esc(d.blurb)}</p><h3>What this room is good for</h3>${lines.length ? lines.map(({ t, s }) => `<div class="item" style="grid-template-columns:32px 1fr auto">${icon(t.icon)}<span><strong>${esc(t.name)}</strong><p>${esc(list(s.parts.map(p => p.label)))}</p></span><span class="good">+${Math.round((s.mult - 1) * 100)}%</span></div>`).join('') : '<p class="soft">Nothing in particular yet. Lamps, shelves and tools help everyone who works in the same room. Two different things help more than two of the same.</p>'}
       <p style="margin-top:18px"><button data-do="raze">Pull it down</button></p></div>`;
     },
     grave() { const g = w().s.graves[ui.sel?.id]; return g ? head(esc(g.name)) + `<div class="bd"><p>Died in year ${g.year}, aged ${g.age}.</p>${g.deeds.map(d => `<p>${esc(d)}.</p>`).join('') || '<p>Kept the school running, so that others could think.</p>'}</div>` : null; },

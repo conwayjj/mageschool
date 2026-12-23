@@ -113,3 +113,6 @@ test('a version 2 save keeps every timetable as it was', async () => {
   const w = await newWorld(3), s = JSON.parse(JSON.stringify(w.s)); s.version = 2; delete s.roles; delete s.tags; for (const p of [...s.people, ...s.candidates]) for (const k of ['own', 'tags', 'places', 'style']) delete p[k];
   s.people[1].slots.evening = { task: 'relax', topic: null }; const n = new World(w.c, s); assert.deepEqual(n.s.people[1].own, { evening: true }); n.editRole('apprentice', { day: { ...w.c.roles.apprentice.day, evening: { task: 'forage' } } }); assert.equal(n.s.people[1].slots.evening.task, 'relax'); play(n, 1);
 });
+test('a building can be renamed, and an empty name puts the old one back', async () => {
+  const { w } = await pair(), r = w.s.rooms[0], was = w.roomName(r); w.renameRoom(r, '  Owl   Tower '); assert.equal(w.roomName(r), 'Owl Tower'); assert.equal(new World(w.c, JSON.parse(JSON.stringify(w.s))).roomName(w.s.rooms[0]), 'Owl Tower'); w.renameRoom(r, ' '); assert.equal(w.roomName(r), was); assert.ok(!('name' in r));
+});
