@@ -54,7 +54,7 @@ async function start(packIds, saved) {
   const sprites = await loadSprites(c);
   if (c.problems.length) console.warn('Content problems:\n' + c.problems.join('\n'));
   ui.world = saved ? new World(c, mend(c, migrate(saved, c))) : World.create(c, Object.keys(c.scenarios)[0]);
-  ui.world.listeners.push(heard);
+  ui.world.nearGoal(); ui.world.listeners.push(heard);
   if (ui.view) ui.view.sprites = sprites, ui.view.people.clear(), ui.view.tints.clear(); else ui.view = new View($('land'), sprites);
   ui.view.setWorld(ui.world); ui.view.key = '';
   const r = ui.world.s.rooms[0], d = r && c.rooms[r.type].size; if (r) { ui.view.cx = (r.x + d[0] / 2) * 16; ui.view.cy = (r.y + d[1] / 2 + 1) * 16; }
@@ -81,8 +81,9 @@ function fail(e) { console.error(e); $('title').hidden = false; $('title').inner
 function heard(n) {
   if (n.kind === 'event') return;
   if (n.topic) {
-    const t = ui.world.c.topics[n.topic], p = ui.world.s.people.find(p => p.name === n.by[0]); if (p) ui.view.burst(p.x, p.y);
-    ui.modals.push({ title: t.name, text: n.text, more: `${t.blurb} Only ${n.by.length > 1 ? 'those who worked on it know' : `${n.by[0]} knows`} it so far. Teach it, or write it down.`, art: 'need-wonder', buttons: [['Choose the next question', () => show('magic', true)], ['Carry on', () => {}]] });
+    const t = ui.world.c.topics[n.topic], p = ui.world.s.people.find(p => p.name === n.by[0]), w = ui.world;
+    const near = Object.values(w.c.topics).filter(x => !w.found(x.id) && w.inSight(x.id) && x.requires?.some(r => r.topic === n.topic)).map(x => x.name); if (p) ui.view.burst(p.x, p.y);
+    ui.modals.push({ title: t.name, text: n.text, more: `${t.blurb} Only ${n.by.length > 1 ? 'those who worked on it know' : `${n.by[0]} knows`} it so far. Teach it, or write it down.${near.length ? ` New questions have come into view: ${near.join(', ')}.` : ''}`, art: 'need-wonder', buttons: [['Choose the next question', () => show('magic', true)], ['Carry on', () => {}]] });
   } else if (n.victory) ui.modals.push({ title: 'The Work is done', text: n.text, art: 'person-hat', buttons: [['Read the chronicle', () => show('chronicle', true)], ['Carry on', () => {}]] });
   else if (n.over) ui.modals.push({ title: 'An empty school', text: n.text, more: `It lasted ${ui.world.year} years.`, art: 'grave', buttons: [['Read the chronicle', () => show('chronicle', true)], ['Back to the title screen', () => { store.set(KEY, 'null'); title(); }]] });
   else if (n.death) ui.modals.push({ title: 'A death at the school', text: n.text, more: [n.lost?.length ? `Lost with them: ${n.lost.map(t => ui.world.c.topics[t].name).join(', ')}.` : '', n.lostWork ? 'Some of their unfinished research went with them.' : ''].join(' ').trim(), art: 'grave', buttons: [['Carry on', () => {}]] });

@@ -163,6 +163,10 @@ export class World {
     for (const r of this.c.topics[goal].requires || []) if (!this.found(r.topic) || this.lost(r.topic)) { const f = this.frontier(r.topic, seen); if (f) return f; }
     return this.found(goal) && !this.lost(goal) ? null : goal;
   }
+  /** Whether the school can see a topic: it has been discovered, or everything it rests on has. */
+  inSight(topic) { return !this.c.rule.research.hideDistant || this.found(topic) || (this.c.topics[topic].requires || []).every(r => this.found(r.topic)); }
+  /** A school from before distant magic was hidden may be aiming at something it can no longer see. */
+  nearGoal() { if (this.s.goal && !this.inSight(this.s.goal)) this.s.goal = this.frontier(); }
   /** Lost magic is half remembered, so it is quicker to win back. */
   researchHours(topic) { return this.c.topics[topic].research * (this.found(topic) ? this.c.rule.research.rediscovery : 1); }
   missing(p, topic) { return (this.c.topics[topic].requires || []).filter(r => this.know(p, r.topic) < r.level); }

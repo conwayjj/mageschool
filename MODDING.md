@@ -88,5 +88,6 @@ Grey pixels take the item's `color`, which can be a colour, `robe` or `hair`. Le
 - `people`: who turns up at the gate, at what age, for what cost and wage, and `when`.
 - `milestones`: the hints in the corner, and their rewards.
 - `scenarios`: the starting place, people and stores.
+- `rules/research.json`: `hideDistant` hides every magic the school could not start on yet, along with the objects it opens. Set it to `false` to show the whole tree.
 - `rules/places.json`: which object tags a person can be given as their own. `keep` makes people settle into one by themselves, and `share` lets others borrow it.
 - `rules`: every balance number, including the age curves, names and seasons. All files here merge into one, so a mod can change a single number: put it in a file with a new name, such as `rules/mymod.json`.

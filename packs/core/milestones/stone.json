@@ -1,7 +1,7 @@
 {
   "order": 11,
-  "name": "The Undying Work",
-  "hint": "Discover the last magic.",
+  "name": "The last magic",
+  "hint": "Keep asking, until there is nothing left to ask.",
   "when": {
     "found": [
       "undying"

@@ -136,3 +136,4 @@ button.item.two{grid-template-columns:1fr auto}
 .tagrow{grid-template-columns:1fr auto auto}.tagrow>button{background:none;box-shadow:none;text-align:left;padding:4px 0}.tagrow .row{gap:4px}.tagrow .row button{min-width:38px;padding:4px}
 .pic canvas{width:48px;height:60px;max-width:none;max-height:none;align-self:start}
 .row>button{flex:none}.row>label{flex:none}
+.row.wrap>h2.grow{flex:1 0 auto}

@@ -116,3 +116,9 @@ test('a version 2 save keeps every timetable as it was', async () => {
 test('a building can be renamed, and an empty name puts the old one back', async () => {
   const { w } = await pair(), r = w.s.rooms[0], was = w.roomName(r); w.renameRoom(r, '  Owl   Tower '); assert.equal(w.roomName(r), 'Owl Tower'); assert.equal(new World(w.c, JSON.parse(JSON.stringify(w.s))).roomName(w.s.rooms[0]), 'Owl Tower'); w.renameRoom(r, ' '); assert.equal(w.roomName(r), was); assert.ok(!('name' in r));
 });
+test('only magic the school could start on is in sight, and each discovery reveals more', async () => {
+  const { w, master } = await pair(), seen = () => Object.keys(w.c.topics).filter(t => w.inSight(t)).sort();
+  assert.deepEqual(seen(), ['herblore', 'kindling', 'letters', 'mending', 'pedagogy']); w.s.goal = 'undying'; w.nearGoal(); assert.ok(seen().includes(w.s.goal), 'an old distant goal becomes the next step');
+  w.discover('kindling', master); assert.ok(w.inSight('alchemy') && !w.inSight('transmutation'));
+  while (Object.keys(w.c.topics).some(t => !w.found(t))) { const next = seen().find(t => !w.found(t)); assert.ok(next, 'there is always something to look into'); w.discover(next, master); }
+});

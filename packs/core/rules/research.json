@@ -4,7 +4,8 @@
     "helperMastery": 30,
     "creditShare": 0.2,
     "notesKept": 0.4,
-    "rediscovery": 0.5
+    "rediscovery": 0.5,
+    "hideDistant": true
   },
   "books": {
     "masteryNeeded": "intermediate",

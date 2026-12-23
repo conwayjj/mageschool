@@ -62,7 +62,7 @@ export function panels(ui) {
     const ready = W.scholars().filter(p => !W.missing(p, t).length), lab = c().topics[t].lab;
     let say, bad = false;
     if (on.length) say = `${list(on.slice(0, 2).map(p => esc(p.name.split(' ')[0])))}${on.length > 2 ? ` and ${on.length - 2} more` : ''} working on it`;
-    else if (lab && !W.s.objects.some(o => c().objects[o.type].tags?.includes(lab))) { const o = Object.values(c().objects).filter(o => o.tags?.includes(lab)); say = `Needs a laboratory piece: ${list(o.slice(0, 2).map(o => esc(o.name.toLowerCase()))).replace(' and ', ' or ')}`; bad = true; }
+    else if (lab && !W.s.objects.some(o => c().objects[o.type].tags?.includes(lab))) { const all = Object.values(c().objects).filter(o => o.tags?.includes(lab)), can = all.filter(o => W.available(o)), o = can.length ? can : all; say = `Needs a laboratory piece: ${list(o.slice(0, 2).map(o => esc(o.name.toLowerCase()))).replace(' and ', ' or ')}`; bad = true; }
     else if (ready.length) { const asks = ready.filter(p => SLOTS.some(k => c().tasks[p.slots[k].task]?.kind === 'research')); if (asks.length) say = `${esc(asks[0].name.split(' ')[0])} will return to it`; else { say = `${esc(ready[0].name.split(' ')[0])} is ready, but has no research hours`; bad = true; } }
     else {
       const gap = p => W.missing(p, t).reduce((n, r) => n + r.level - W.know(p, r.topic), 0), near = W.scholars().sort((a, b) => gap(a) - gap(b))[0];
@@ -77,8 +77,8 @@ export function panels(ui) {
 
   const views = {
     build() {
-      const W = w(), cats = {};
-      for (const [kind, defs] of [['rooms', c().rooms], ['objects', c().objects]]) for (const d of Object.values(defs)) (cats[kind === 'rooms' ? 'Buildings' : d.category || 'Other'] ||= []).push([kind, d]);
+      const W = w(), cats = {}, known = d => !d.needsTopic || W.inSight(d.needsTopic);
+      for (const [kind, defs] of [['rooms', c().rooms], ['objects', c().objects]]) for (const d of Object.values(defs)) if (known(d)) (cats[kind === 'rooms' ? 'Buildings' : d.category || 'Other'] ||= []).push([kind, d]);
       return head('Build') + `<div class="bd"><div class="chips">${Object.keys(cats).map(k => `<button data-do="cat" data-v="${esc(k)}" aria-pressed="${ui.cat === k}" class="${ui.cat === k ? 'go' : ''}">${esc(k)}</button>`).join('')}</div><div style="height:10px"></div>` +
         (cats[ui.cat] || []).sort((a, b) => W.available(b[1]) - W.available(a[1]) || (a[1].cost?.coin || 0) - (b[1].cost?.coin || 0)).map(([kind, d]) => {
           const ok = W.available(d), can = ok && W.canPay(d.cost);
@@ -171,13 +171,13 @@ export function panels(ui) {
     },
 
     magic() {
-      const W = w(), T = Object.values(c().topics), tiers = [...new Set(T.map(t => t.tier))].sort((a, b) => a - b), front = W.frontier(), pick = c().topics[ui.topic] || c().topics[front] || T[0];
+      const W = w(), T = Object.values(c().topics).filter(t => W.inSight(t.id)), hidden = T.length < Object.keys(c().topics).length, tiers = [...new Set(T.map(t => t.tier))].sort((a, b) => a - b), front = W.frontier(), pick = T.find(t => t.id === ui.topic) || T.find(t => t.id === front) || T[0];
       const state = t => W.lost(t.id) ? 'lost' : W.found(t.id) ? 'found' : '';
       const sub = t => { const st = W.s.topics[t.id]; if (W.lost(t.id)) return 'Lost'; if (st.found) { const b = W.bestKnower(t.id); return `${b ? `Best: ${W.rankName(W.know(b, t.id)).toLowerCase()}` : 'Only in a book'}${b && W.book(t.id) ? ', and a book' : ''}`; } return st.progress ? `${Math.floor(st.progress / W.researchHours(t.id) * 100)}% understood` : `Needs ${reqText(t.id) || 'nothing'}`; };
       const st = state(pick), need = pick.requires || [], best = W.bestKnower(pick.id), book = W.book(pick.id);
       const fx = (pick.effects || []).map(e => ({ yield: () => `${c().tasks[e.task].name} ${e.mult > 1 ? '+' : ''}${Math.round((e.mult - 1) * 100)}% for everyone, while someone here is at least ${W.rankName(c().rule.learning.heldAt).toLowerCase()}`, skill: () => `Better at this: ${c().tasks[e.task].name.toLowerCase()}`, lifespan: () => `Everyone lives ${e.add} years longer, while someone here is at least ${W.rankName(c().rule.learning.heldAt).toLowerCase()}` }[e.type]?.())).filter(Boolean);
       const opens = [...Object.values(c().objects), ...Object.values(c().rooms), ...Object.values(c().tasks)].filter(o => o.needsTopic === pick.id).map(o => o.name);
-      return head('Magic') + `<div class="bd"><div class="tree" id="tree">${tiers.map(n => `<div class="col">${T.filter(t => t.tier === n).map(t => `<button class="topic ${state(t)} ${W.s.goal === t.id ? 'goal' : ''}" id="t-${t.id}" style="--f:${FIELD(t.field)}" data-do="topic" data-v="${t.id}" aria-pressed="${pick.id === t.id}"><strong>${esc(t.name)}</strong><small>${sub(t)}</small></button>`).join('')}</div>`).join('')}<svg id="links"></svg></div>
+      return head('Magic') + `<div class="bd">${hidden ? '<p class="soft">You can see what the school knows, and what it could look into next. Each discovery may bring more into view.</p>' : ''}<div class="tree" id="tree">${tiers.map(n => `<div class="col">${T.filter(t => t.tier === n).map(t => `<button class="topic ${state(t)} ${W.s.goal === t.id ? 'goal' : ''}" id="t-${t.id}" style="--f:${FIELD(t.field)}" data-do="topic" data-v="${t.id}" aria-pressed="${pick.id === t.id}"><strong>${esc(t.name)}</strong><small>${sub(t)}</small></button>`).join('')}</div>`).join('')}<svg id="links"></svg></div>
       <div class="now"><div class="row wrap"><h2 class="grow">${esc(pick.name)}</h2>${st === 'found' ? '' : W.s.goal === pick.id ? '<span class="gold">This is the school’s great question</span>' : `<button class="go" data-do="goal" data-v="${pick.id}">Make this our great question</button>`}</div>
       <p style="margin-top:8px">${esc(pick.blurb)}</p>
       ${need.length ? `<p><span class="soft">One person must hold all of this at once to research it:</span> ${reqText(pick.id)}.</p>` : ''}
