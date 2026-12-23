@@ -3,7 +3,7 @@
   "field": "elements",
   "tier": 4,
   "depth": 55,
-  "research": 540,
+  "research": 1080,
   "requires": [
     {
       "topic": "transmutation",

@@ -89,5 +89,6 @@ Grey pixels take the item's `color`, which can be a colour, `robe` or `hair`. Le
 - `milestones`: the hints in the corner, and their rewards.
 - `scenarios`: the starting place, people and stores.
 - `rules/research.json`: `hideDistant` hides every magic the school could not start on yet, along with the objects it opens. Set it to `false` to show the whole tree.
+- `rules/time.json`: `clock` sets how many real seconds an hour takes and the speed buttons. `pace` is how much an hour of learning, research or work achieves, so a career can be made longer or shorter without changing the clock. Walking speed, in tiles an hour, is `walk` and `hurry` in `rules/life.json`.
 - `rules/places.json`: which object tags a person can be given as their own. `keep` makes people settle into one by themselves, and `share` lets others borrow it.
 - `rules`: every balance number, including the age curves, names and seasons. All files here merge into one, so a mod can change a single number: put it in a file with a new name, such as `rules/mymod.json`.

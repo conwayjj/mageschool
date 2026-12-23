@@ -3,7 +3,7 @@
   "field": "life",
   "tier": 3,
   "depth": 50,
-  "research": 280,
+  "research": 360,
   "requires": [
     {
       "topic": "mending",

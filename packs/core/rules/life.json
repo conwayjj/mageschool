@@ -4,8 +4,8 @@
     "spread": 7,
     "frailYears": 3,
     "starving": 0.08,
-    "walk": 6,
-    "hurry": 10,
+    "walk": 24,
+    "hurry": 30,
     "idle": "wander"
   },
   "curves": {

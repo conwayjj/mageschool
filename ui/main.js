@@ -4,7 +4,8 @@ import { migrate } from '../engine/migrate.js';
 import { View, loadSprites } from './view.js';
 import { panels, esc } from './panels.js';
 
-const $ = id => document.getElementById(id), KEY = 'mageschool.save', SPEEDS = [0, 1, 3, 8, 20], HOURS_PER_SECOND = 0.67;
+const $ = id => document.getElementById(id), KEY = 'mageschool.save';
+const clock = () => ui.world.c.rule.time.clock;
 const fetchJSON = async p => { const r = await fetch(p); if (!r.ok) throw new Error(`could not be loaded (${r.status})`); return r.json(); };
 // Packs are read file by file, unless tools/bundle.mjs has packed them into one file for hosting.
 const packed = document.querySelector('meta[name=bundle]')?.content, bundle = packed ? fetchJSON(packed) : null;
@@ -58,7 +59,7 @@ async function start(packIds, saved) {
   if (ui.view) ui.view.sprites = sprites, ui.view.people.clear(), ui.view.tints.clear(); else ui.view = new View($('land'), sprites);
   ui.view.setWorld(ui.world); ui.view.key = '';
   const r = ui.world.s.rooms[0], d = r && c.rooms[r.type].size; if (r) { ui.view.cx = (r.x + d[0] / 2) * 16; ui.view.cy = (r.y + d[1] / 2 + 1) * 16; }
-  ui.modals = []; ui.open = null; ui.sel = null; ui.place = null; ui.view.selected = null; ui.view.ghost = null; ui.speed = saved ? 0 : 1; ui.day = ui.world.day;
+  ui.modals = []; ui.open = null; ui.sel = null; ui.place = null; ui.view.selected = null; ui.view.ghost = null; ui.speed = saved ? 0 : 1; ui.last = 1; ui.day = ui.world.day;
   for (const id of ['top', 'bar']) $(id).hidden = false; $('title').hidden = true; $('modal').hidden = true; $('toasts').innerHTML = '';
   if (!saved) ui.modals.push({ title: c.scenarios[ui.world.s.scenario].name, text: 'Every great magic takes longer to reach than one person has. A scholar must first learn everything the last one knew, and only then has the years that are left to go a little further. You will not finish the Work with these two people. Build the place where somebody will.', art: 'person-hat', buttons: [['Begin', () => {}]] });
   draw(true);
@@ -105,7 +106,7 @@ function draw(force) {
   if (!force && ui.down) return;
   const s = w.s, h = Math.floor(w.hour);
   setHTML($('top'), `<div class="when">${esc(w.season.name)}, year ${w.year}<small>${h % 12 || 12} ${h < 12 ? 'am' : 'pm'}</small></div><div class="stores">${Object.values(w.c.resources).sort((a, b) => a.order - b.order).filter(r => r.id !== 'reagents' || s.res[r.id] >= 1 || w.found('alchemy')).map(r => `<button data-do="tab" data-v="stores" title="${esc(r.name)}" aria-label="${esc(r.name)} ${Math.floor(s.res[r.id])}">${icon(r.icon)}<span class="${s.res[r.id] < 3 ? 'low' : ''}">${Math.floor(s.res[r.id])}</span></button>`).join('')}</div>
-    <div class="speed" role="group" aria-label="Speed">${SPEEDS.map(v => `<button data-do="speed" data-v="${v}" aria-pressed="${ui.speed === v}" aria-label="${v ? `Speed ${v}` : 'Pause'}">${v ? v + '×' : '❚❚'}</button>`).join('')}</div>`);
+    <div class="speed" role="group" aria-label="Speed">${[0, ...clock().speeds].map(v => `<button data-do="speed" data-v="${v}" aria-pressed="${ui.speed === v}" aria-label="${v ? `Speed ${v}` : 'Pause'}">${v ? v + '×' : '❚❚'}</button>`).join('')}</div>`);
   const q = questState();
   setHTML($('bar'), `<div class="tabs">${[['build', 'Build'], ['people', 'People'], ['magic', 'Magic'], ['library', 'Library'], ['chronicle', 'Chronicle'], ['menu', 'Menu']].map(([k, n]) => `<button data-do="tab" data-v="${k}" aria-pressed="${ui.open === k}">${n}</button>`).join('')}</div>
     <div id="quest">${q.t ? `<div><strong>${topicName(q.t)}</strong><small class="${q.bad ? 'warn' : ''}">${q.say}</small></div><div class="m" style="--c:var(--gold)" title="${Math.floor(q.share)}% understood"><i style="width:${q.share.toFixed(1)}%"></i></div>` : `<div><small>${s.won ? 'The Work is done.' : 'The school has no question to pursue.'}</small></div>${s.won ? '' : '<button class="go" data-do="tab" data-v="magic">Choose one</button>'}`}</div>`);
@@ -259,7 +260,7 @@ addEventListener('keydown', e => {
   const step = 48, k = e.key;
   if (k === ' ' && e.target.tagName !== 'BUTTON') { e.preventDefault(); acts.speed(ui.speed ? 0 : ui.last); }
   else if (k === 'Escape') { if (ui.place) acts.stopplace(); else select(null); }
-  else if (k >= '1' && k <= '4') acts.speed(SPEEDS[k]);
+  else if (clock().speeds[k - 1]) acts.speed(clock().speeds[k - 1]);
   else if (k === '+' || k === '=') ui.view.zoomBy(1); else if (k === '-') ui.view.zoomBy(-1);
   else if (ui.place && k.startsWith('Arrow')) { e.preventDefault(); const g = ui.view.ghost, [a, b] = ui.world.c[g.kind][g.type].size, d = { ArrowLeft: [-1, 0], ArrowRight: [1, 0], ArrowUp: [0, -1], ArrowDown: [0, 1] }[k]; ghostAt(g.x + d[0] + (a - 1) / 2, g.y + d[1] + (b - 1) / 2); draw(true); }
   else if (ui.place && k === 'Enter' && e.target.tagName !== 'BUTTON') drop();
@@ -270,9 +271,9 @@ addEventListener('keydown', e => {
 let then = performance.now(), page = 0;
 function frame(now) {
   requestAnimationFrame(frame); const real = Math.min(0.1, (now - then) / 1000); then = now; const w = ui.world; if (!w) return;
-  if (ui.speed && !ui.modals.length && !w.s.pending.length && !w.s.over) { let h = real * HOURS_PER_SECOND * ui.speed; while (h > 0 && !ui.modals.length && !w.s.pending.length) { const d = Math.min(0.1, h); w.step(d); h -= d; } }
-  if (w.day !== ui.day) { ui.day = w.day; save(); }
-  ui.view.draw(now, ui.modals.length ? 0 : ui.speed);
+  if (ui.speed && !ui.modals.length && !w.s.pending.length && !w.s.over) { let h = real / clock().secondsPerHour * ui.speed; while (h > 0 && !ui.modals.length && !w.s.pending.length) { const d = Math.min(0.1, h); w.step(d); h -= d; } }
+  if (w.day !== ui.day || now - (ui.saved || 0) > 60000) { ui.day = w.day; ui.saved = now; save(); }
+  ui.view.draw(now, ui.modals.length ? 0 : ui.speed / clock().secondsPerHour);
   if (now - page > 250) { page = now; draw(); }
 }
 addEventListener('pagehide', save); document.addEventListener('visibilitychange', () => { if (document.hidden) save(); });

@@ -209,7 +209,7 @@ export function panels(ui) {
     },
 
     menu() {
-      return head('Menu') + `<div class="bd"><p>The school saves itself in this browser at every season.</p><button data-do="save">Save now</button><h3>Move a save</h3><p class="soft small">Copy this text somewhere safe, or paste one here and load it.</p><textarea id="savetext" rows="4" spellcheck="false" aria-label="Save text"></textarea><div class="row" style="margin-top:8px"><button data-do="export">Copy this school</button><button data-do="import">Load pasted school</button></div>
+      return head('Menu') + `<div class="bd"><p>The school saves itself in this browser every minute, and at every season.</p><button data-do="save">Save now</button><h3>Move a save</h3><p class="soft small">Copy this text somewhere safe, or paste one here and load it.</p><textarea id="savetext" rows="4" spellcheck="false" aria-label="Save text"></textarea><div class="row" style="margin-top:8px"><button data-do="export">Copy this school</button><button data-do="import">Load pasted school</button></div>
       <h3>Content packs</h3><p class="soft small">Everything in the game comes from these folders. Choose them when you start a school.</p>${c().packs.map(p => `<div><strong>${esc(p.name)}</strong> <small class="soft">${esc(p.version)}</small><p class="soft small">${esc(p.description)}</p></div>`).join('')}${c().problems.length ? `<h3 class="warn">Problems in the packs</h3>${c().problems.map(p => `<p class="small">${esc(p)}</p>`).join('')}` : ''}
       <h3>Start again</h3><button data-do="newgame">${ui.sure === 'new' ? 'Yes, leave this school' : 'Go to the title screen'}</button></div>`;
     },

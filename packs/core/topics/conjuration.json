@@ -3,7 +3,7 @@
   "field": "spirit",
   "tier": 3,
   "depth": 45,
-  "research": 270,
+  "research": 350,
   "requires": [
     {
       "topic": "warding",

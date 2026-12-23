@@ -152,6 +152,7 @@ export class View {
     return { x: X + 8, y: Y + small - (this.hatted(p) ? 8 : 1) };
   }
 
+  /** `speed` is how many hours of the school's day pass each second. */
   draw(time, speed) {
     const w = this.w; if (!w) return; this.bake();
     const g = this.g, z = this.scale(), [ox, oy] = this.origin(), sp = this.sprites, c = w.c;
@@ -184,12 +185,12 @@ export class View {
   bubble(p, at, time, speed) {
     const g = this.g, t = p.act && this.w.c.tasks[p.act.task]; if (!t || !p.act.at || (p.path.length && !t.wander) || t.id === this.w.c.rule.life.idle) return;
     const i = this.sprites[t.icon]; if (!i) return;
-    const y = Math.round(at.y - 13 + (still || speed > 5 ? 0 : Math.sin(time / 500 + p.id) * .8));
+    const y = Math.round(at.y - 13 + (still || speed > 3 ? 0 : Math.sin(time / 500 + p.id) * .8));
     g.fillStyle = '#fffaf0'; g.fillRect(at.x - 6, y, 12, 11); g.fillRect(at.x - 7, y + 1, 14, 9); g.fillRect(at.x - 1, y + 11, 2, 2);
     g.imageSmoothingEnabled = true; g.drawImage(i, at.x - 5, y + .5, 10, 10); g.imageSmoothingEnabled = false;
   }
   night(speed) {
-    const h = this.w.hour, a = speed > 5 ? .12 : curve([[0, .52], [5, .5], [7, 0], [17.5, 0], [21, .45], [24, .52]], h); if (a < .02) return;
+    const h = this.w.hour, a = speed > 3 ? .12 : curve([[0, .52], [5, .5], [7, 0], [17.5, 0], [21, .45], [24, .52]], h); if (a < .02) return;
     const z = this.scale(), [ox, oy] = this.origin(), W = Math.ceil(this.canvas.width / z) + 2, H = Math.ceil(this.canvas.height / z) + 2, d = this.dark;
     if (d.width !== W || d.height !== H) { d.width = W; d.height = H; }
     const g = d.getContext('2d'), sx = Math.floor(-ox / z), sy = Math.floor(-oy / z);

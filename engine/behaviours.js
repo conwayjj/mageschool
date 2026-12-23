@@ -21,8 +21,13 @@ function floorSpot(w, room, near) {
 }
 /** Outdoor errands start from the first building, so nobody drifts off into the woods. */
 const home = w => { const r = w.s.rooms[0]; return r ? { x: r.x + (w.c.rooms[r.type].size[0] >> 1), y: r.y + w.c.rooms[r.type].size[1] } : { x: w.c.rule.map.gate[0], y: w.c.rule.map.gate[1] - 6 }; };
+/** How much an hour of the clock achieves. Tunes the length of a career without touching the clock. */
+const pace = w => w.c.rule.time.pace;
 const roomOf = (w, p) => w.ground.roomAt(p.x, p.y);
 const teachersIn = (w, room, not) => w.s.people.filter(t => t !== not && t.act?.at && w.c.tasks[t.act.task].kind === 'teach' && roomOf(w, t) === room);
+
+/** Teachers in a room, or on their way to it, who know something this person could learn from them. */
+const lessonsFor = (w, p, room) => w.s.people.some(t => t !== p && t.act && w.c.tasks[t.act.task].kind === 'teach' && (t.act.at ? roomOf(w, t) : t.act.room) === room && Object.keys(t.know).some(k => w.know(t, k) > w.know(p, k) + 2 && w.canLearn(p, k)));
 
 export function teachSkill(w, p) {
   return curve(w.c.rule.curves.teach, w.age(p)) * (w.c.rule.teaching.base + w.skillBonus(p, 'teach')) * w.trait(p, 'teach') * w.surroundings(roomOf(w, p), 'teach').mult;
@@ -153,21 +158,21 @@ export const BEHAVIOURS = {
       return place(w, p, task);
     },
     run(w, p, task, dt) {
-      let m = workRate(w, p, task);
+      let m = workRate(w, p, task); const did = dt * pace(w).work;
       const uses = Object.entries(task.uses || {});
-      const short = uses.some(([r, n]) => w.s.res[r] < n * dt);
+      const short = uses.some(([r, n]) => w.s.res[r] < n * did);
       if (short) { if (task.without === undefined) { p.act.left = 0; return; } m *= task.without; }
-      else for (const [r, n] of uses) w.s.res[r] -= n * dt * (task.usesScale ? m : 1);
-      for (const [r, n] of Object.entries(task.gives || {})) w.s.res[r] = Math.max(0, w.s.res[r] + n * m * dt);
-      if (task.renown) w.s.renown += task.renown * m * dt;
-      if (task.skill) { const t = task.skill.topic, L = w.c.rule.learning; w.touch(p, t); if (w.know(p, t) < L.practiceCap) w.learn(p, t, L.practice * dt); }
+      else for (const [r, n] of uses) w.s.res[r] -= n * did * (task.usesScale ? m : 1);
+      for (const [r, n] of Object.entries(task.gives || {})) w.s.res[r] = Math.max(0, w.s.res[r] + n * m * did);
+      if (task.renown) w.s.renown += task.renown * m * did;
+      if (task.skill) { const t = task.skill.topic, L = w.c.rule.learning; w.touch(p, t); if (w.know(p, t) < L.practiceCap) w.learn(p, t, L.practice * dt * pace(w).learn); }
       for (const [n, v] of Object.entries(task.feeds || {})) if (n in p.needs) p.needs[n] = clamp(p.needs[n] + v * dt, 0, 100);
     },
   },
 
   study: {
     begin(w, p, task, plan) {
-      const got = place(w, p, task, task.at, room => teachersIn(w, room, p).length ? 1 : 0);
+      const got = place(w, p, task, task.at, room => room >= 0 && lessonsFor(w, p, room) ? 2.5 : 0);
       let to = got.to, obj = got.obj;
       if (got.why) { const t = w.s.people.find(t => t !== p && t.act && w.c.tasks[t.act.task].kind === 'teach'); to = floorSpot(w, t ? (r => r >= 0 ? r : w.s.rooms[0].id)(roomOf(w, t)) : w.s.rooms[0].id); if (p.act?.task === 'study' && p.act.obj == null && roomOf(w, p) >= 0) to = [p.x, p.y]; }
       const topic = plan.topic && w.canLearn(p, plan.topic) ? plan.topic : pickTopic(w, p, w.ground.roomAt(...to));
@@ -176,7 +181,7 @@ export const BEHAVIOURS = {
     },
     run(w, p, task, dt) {
       const t = p.act.topic, { rate } = studyRate(w, p, t, w.object(p.act.obj));
-      w.learn(p, t, rate * dt);
+      w.learn(p, t, rate * dt * pace(w).learn);
       const love = p.loves.includes(w.c.topics[t].field) ? w.c.rule.learning.loveJoy : 1;
       for (const [n, v] of Object.entries(task.feeds || {})) if (n in p.needs) p.needs[n] = clamp(p.needs[n] + v * love * dt, 0, 100);
     },
@@ -184,6 +189,8 @@ export const BEHAVIOURS = {
 
   teach: {
     begin(w, p, task) {
+      // A lesson under way goes on where it is.
+      if (p.act?.task === task.id && p.act.at && w.s.people.some(q => q !== p && q.act && w.c.tasks[q.act.task].kind === 'study' && (q.act.at ? roomOf(w, q) : q.act.room) === roomOf(w, p) && q.slots[w.slot]) && !w.placeFor(p, task.at)) return { to: [p.x, p.y], obj: p.act.obj };
       if (!Object.keys(p.know).some(t => p.know[t] >= w.c.rule.teaching.masteryNeeded)) return { why: 'knows too little to teach' };
       const students = w.s.people.filter(q => q !== p && q.slots[w.slot] && w.c.tasks[q.slots[w.slot].task]?.kind === 'study');
       if (!students.length) return { why: 'nobody is studying at this hour' };
@@ -202,7 +209,7 @@ export const BEHAVIOURS = {
       const room = roomOf(w, p); let pupils = 0;
       for (const q of w.s.people) if (q !== p && q.act?.at && q.act.topic && w.c.tasks[q.act.task].kind === 'study' && roomOf(w, q) === room && w.know(p, q.act.topic) > w.know(q, q.act.topic)) {
         pupils++; w.touch(p, q.act.topic); p.act.topic = q.act.topic;
-        const k = w.know(p, q.act.topic); if (k < p.peak[q.act.topic]) w.learn(p, q.act.topic, w.c.rule.learning.practice * dt);
+        const k = w.know(p, q.act.topic); if (k < p.peak[q.act.topic]) w.learn(p, q.act.topic, w.c.rule.learning.practice * dt * pace(w).learn);
       }
       if (pupils) for (const [n, v] of Object.entries(task.feeds || {})) if (n in p.needs) p.needs[n] = clamp(p.needs[n] + v * dt, 0, 100);
     },
@@ -220,10 +227,10 @@ export const BEHAVIOURS = {
     run(w, p, task, dt) {
       const t = p.act.topic, st = w.s.topics[t];
       if (st.found && !w.lost(t)) { p.act.left = 0; return; }
-      const gain = researchRate(w, p, t, w.object(p.act.obj)).rate * dt;
+      const gain = researchRate(w, p, t, w.object(p.act.obj)).rate * dt * pace(w).research;
       st.progress += gain; st.by[p.id] = (st.by[p.id] || 0) + gain;
       const reqs = w.c.topics[t].requires || []; // working at the edge deepens the ground beneath it
-      for (const r of reqs) if (w.know(p, r.topic) < w.c.rule.learning.practiceCap) w.learn(p, r.topic, w.c.rule.learning.practice * dt / reqs.length); else w.touch(p, r.topic);
+      for (const r of reqs) if (w.know(p, r.topic) < w.c.rule.learning.practiceCap) w.learn(p, r.topic, w.c.rule.learning.practice * dt * pace(w).learn / reqs.length); else w.touch(p, r.topic);
       for (const [n, v] of Object.entries(task.feeds || {})) if (n in p.needs) p.needs[n] = clamp(p.needs[n] + v * dt, 0, 100);
       if (st.progress >= w.researchHours(t)) { w.discover(t, p); p.act.left = 0; }
     },
@@ -248,7 +255,7 @@ export const BEHAVIOURS = {
     run(w, p, task, dt) {
       const d = p.draft; if (!d) { p.act.left = 0; return; }
       const o = w.object(p.act.obj);
-      d.done += dt * w.spirit(p) * w.trait(p, 'write') * w.surroundings(o ? w.ground.roomAt(o.x, o.y) : -1, 'write', o).mult * w.schoolMult('yield', 'write');
+      d.done += dt * pace(w).work * w.spirit(p) * w.trait(p, 'write') * w.surroundings(o ? w.ground.roomAt(o.x, o.y) : -1, 'write', o).mult * w.schoolMult('yield', 'write');
       w.touch(p, d.topic);
       for (const [n, v] of Object.entries(task.feeds || {})) if (n in p.needs) p.needs[n] = clamp(p.needs[n] + v * dt, 0, 100);
       if (d.done < d.hours) return;

@@ -3,7 +3,7 @@
   "field": "spirit",
   "tier": 5,
   "depth": 70,
-  "research": 1100,
+  "research": 3300,
   "requires": [
     {
       "topic": "longevity",

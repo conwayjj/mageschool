@@ -19,9 +19,32 @@
       }
     ],
     "slots": {
-      "morning": [6, 12],
-      "afternoon": [12, 18],
-      "evening": [18, 22]
+      "morning": [
+        6,
+        12
+      ],
+      "afternoon": [
+        12,
+        18
+      ],
+      "evening": [
+        18,
+        22
+      ]
+    },
+    "clock": {
+      "secondsPerHour": 10,
+      "speeds": [
+        1,
+        5,
+        20,
+        100
+      ]
+    },
+    "pace": {
+      "learn": 0.7,
+      "research": 0.75,
+      "work": 0.8
     }
   }
 }

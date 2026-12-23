@@ -122,3 +122,9 @@ test('only magic the school could start on is in sight, and each discovery revea
   w.discover('kindling', master); assert.ok(w.inSight('alchemy') && !w.inSight('transmutation'));
   while (Object.keys(w.c.topics).some(t => !w.found(t))) { const next = seen().find(t => !w.found(t)); assert.ok(next, 'there is always something to look into'); w.discover(next, master); }
 });
+test('teachers and students spend most of a lesson together, not on the way to it', async () => {
+  const w = await newWorld(1); play(w, 30); let due = 0, kept = 0;
+  const step = w.step.bind(w), kind = p => p.act?.at && w.c.tasks[p.act.task].kind;
+  w.step = dt => { step(dt); if (!w.slot) return; for (const p of w.s.people) { if (w.c.tasks[p.slots[w.slot].task].kind === 'teach') { due++; if (kind(p) === 'teach') kept++; } } };
+  play(w, 6); assert.ok(kept / due > 0.6, `teachers kept ${(kept / due * 100).toFixed(0)}% of their hours`);
+});

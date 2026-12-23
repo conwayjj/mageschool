@@ -3,7 +3,7 @@
   "field": "lore",
   "tier": 3,
   "depth": 45,
-  "research": 240,
+  "research": 310,
   "requires": [
     {
       "topic": "pedagogy",

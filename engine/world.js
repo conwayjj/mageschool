@@ -299,7 +299,7 @@ export class World {
       const doing = p.act?.task === t.id, until = t.until ?? 95;
       if (v < t.urgent) order.push([v - 100, { task: t.id }]);
       else if (t.asleep) { if ((!slot && v < until) || (doing && v < 60)) order.push([-20, { task: t.id }]); }
-      else if (t.serves) { if (v < (slot ? t.below : t.below / 2)) order.push([-10, { task: t.id }]); }
+      else if (t.serves) { if (v < t.below) order.push([-10, { task: t.id }]); }
       else if (slot && (v < t.below || (doing && v < until))) order.push([v, { task: t.id }]);
     }
     order.sort((a, b) => a[0] - b[0]);
@@ -312,7 +312,7 @@ export class World {
       const got = this.available(task) ? BEHAVIOURS[task.kind].begin(this, p, task, plan) : { why: `Needs ${this.c.topics[task.needsTopic].name}` };
       if (!got.why) {
         const path = this.ground.path(p.x, p.y, ...got.to);
-        if (path) { p.act = { task: task.id, left: got.left ?? 2, slot, obj: got.obj ?? null, topic: got.topic ?? null, at: false }; p.path = path; if (!path.length) p.move = 0; return; }
+        if (path) { p.act = { task: task.id, left: got.left ?? 2, slot, obj: got.obj ?? null, topic: got.topic ?? null, room: this.ground.roomAt(...got.to), at: false }; p.path = path; if (!path.length) p.move = 0; return; }
         got.why = 'Cannot find a way there';
       }
       if (task.otherwise && !plans.some(q => q.task === task.otherwise)) plans.splice(plans.indexOf(plan) + 1, 0, { task: task.otherwise });

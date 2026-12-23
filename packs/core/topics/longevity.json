@@ -3,7 +3,7 @@
   "field": "life",
   "tier": 4,
   "depth": 55,
-  "research": 520,
+  "research": 1040,
   "requires": [
     {
       "topic": "restoration",

@@ -3,7 +3,7 @@
   "field": "matter",
   "tier": 3,
   "depth": 50,
-  "research": 300,
+  "research": 390,
   "requires": [
     {
       "topic": "alchemy",
