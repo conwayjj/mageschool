@@ -1,36 +1,69 @@
 {
   "learning": {
-    "heldAt": 50,
+    "heldAt": "intermediate",
     "foundation": 0.6,
-    "margin": 6,
+    "margin": 4,
     "practice": 0.25,
-    "practiceCap": 80,
+    "practiceCap": "transcendent",
     "alone": 0.2,
     "nearby": 0.55,
     "teacher": [0.55, 0.95],
     "book": [0.3, 0.95],
     "farBook": 0.75,
-    "bookCap": [45, 60],
+    "bookCap": [30, 60],
     "second": 0.35,
     "perBook": 0.03,
     "libraryMax": 0.45,
     "love": 1.2,
-    "loveJoy": 1.6
+    "loveJoy": 1.6,
+    "max": 108
   },
   "teaching": {
     "base": 0.7,
     "classSize": 3,
-    "masteryNeeded": 20
+    "masteryNeeded": "basic"
   },
   "decay": {
-    "perDay": 0.45,
+    "perDay": 0.18,
     "graceDays": 3,
-    "floor": 0.3,
+    "floor": 0.4,
     "byAge": [
       [20, 0.8],
       [45, 1],
       [65, 1.5],
       [85, 2.4]
     ]
-  }
+  },
+  "ranks": [
+    {
+      "id": "basic",
+      "name": "Basic",
+      "at": 20,
+      "effort": 1
+    },
+    {
+      "id": "intermediate",
+      "name": "Intermediate",
+      "at": 40,
+      "effort": 1.3
+    },
+    {
+      "id": "advanced",
+      "name": "Advanced",
+      "at": 60,
+      "effort": 2.2
+    },
+    {
+      "id": "master",
+      "name": "Master",
+      "at": 80,
+      "effort": 6
+    },
+    {
+      "id": "transcendent",
+      "name": "Transcendent",
+      "at": 100,
+      "effort": 14
+    }
+  ]
 }

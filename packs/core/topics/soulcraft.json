@@ -2,16 +2,16 @@
   "name": "Soulcraft",
   "field": "spirit",
   "tier": 4,
-  "depth": 170,
+  "depth": 55,
   "research": 480,
   "requires": [
     {
       "topic": "scrying",
-      "level": 70
+      "level": "advanced"
     },
     {
       "topic": "conjuration",
-      "level": 65
+      "level": "intermediate"
     }
   ],
   "lab": "instrument",

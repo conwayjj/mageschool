@@ -2,19 +2,19 @@
   "name": "The Art of Teaching",
   "field": "lore",
   "tier": 2,
-  "depth": 70,
+  "depth": 35,
   "research": 85,
   "requires": [
     {
       "topic": "letters",
-      "level": 60
+      "level": "intermediate"
     }
   ],
   "effects": [
     {
       "type": "skill",
       "task": "teach",
-      "add": 0.45
+      "add": 0.8
     }
   ],
   "blurb": "Knowing a thing and passing it on are two different arts. This is the second."

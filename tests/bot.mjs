@@ -58,16 +58,20 @@ export function manage(w, plan) {
   for (const p of order) {
     const a = w.age(p);
     if (s.day < 0) break;
-    if (sch.length <= 2) { if (p === order[0]) set(p, w.frail(p) || s.res.coin > 150 && !s.books.length ? 'author' : 'founder'); else set(p, w.know(p, 'mending') > 40 ? 'healer' : 'apprentice'); continue; }
-    if (a > 32 && authors < 1 + (sch.length > 9) && p.know.letters > 45 && (p.draft || pickBook(w, p))) { authors++; set(p, 'author'); }
+    if (sch.length <= 2) { if (p === order[0]) set(p, w.frail(p) || s.res.coin > 150 && !s.books.length ? 'author' : 'founder'); else set(p, 'apprentice'); continue; }
+    if (a > 32 && authors < 1 + (sch.length > 9) && p.know.letters >= 20 && (p.draft || pickBook(w, p))) { authors++; set(p, 'author'); }
     else if (a > 40 && teachers < 1 + (sch.length > 10)) { teachers++; set(p, 'teacher'); }
-    else if (w.know(p, 'warding') >= 40 && charm < 1 + (sch.length > 7) && count('charmbench') > charm && a > 24 && T && w.missing(p, T).length) { charm++; set(p, 'charmwright'); }
-    else if (w.know(p, 'mending') > 30 && healers < wantHeal && a > 20 && (!spare)) { healers++; set(p, 'healer'); }
-    else if (w.know(p, 'alchemy') > 40 && !distil && s.res.reagents < 15 && a > 24 && count('alembic')) { distil++; set(p, 'distiller'); }
+    else if (w.know(p, 'warding') >= 30 && charm < 1 + (sch.length > 7) && count('charmbench') > charm && a > 24 && T && w.missing(p, T).length) { charm++; set(p, 'charmwright'); }
+    else if (w.know(p, 'mending') >= 20 && healers < wantHeal && a > 20 && (!spare)) { healers++; set(p, 'healer'); }
+    else if (w.know(p, 'alchemy') >= 30 && !distil && s.res.reagents < 15 && a > 24 && count('alembic')) { distil++; set(p, 'distiller'); }
     else if (T && !w.missing(p, T).length) set(p, 'researcher');
     else set(p, 'student');
   }
   if (s.res.produce > 40 && s.res.meals > 30) s.surplus.produce = 50;
+  if (s.res.herbs > 80) s.surplus.herbs = 60;
+  // Somebody must always be learning the trade that pays the bills.
+  const menders = sch.filter(p => w.know(p, 'mending') >= 20 && w.age(p) < 60).length;
+  if (menders < 3) for (const p of sch.filter(p => w.age(p) < 45 && p.role === 'student' && w.know(p, 'mending') < 20).slice(-2)) p.slots.morning.topic = w.know(p, 'herblore') < 14 ? 'herblore' : 'mending';
   s.orders.produce = 6 + 3 * n; s.orders.herbs = 6; s.orders.paper = 8; if (n > 6) s.orders.meals = 6;
 }
 export function play(w, years, dt = 0.2, each, plan) {

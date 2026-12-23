@@ -2,16 +2,16 @@
   "name": "The Long Breath",
   "field": "life",
   "tier": 4,
-  "depth": 170,
+  "depth": 55,
   "research": 520,
   "requires": [
     {
       "topic": "restoration",
-      "level": 75
+      "level": "advanced"
     },
     {
       "topic": "transmutation",
-      "level": 60
+      "level": "intermediate"
     }
   ],
   "lab": "lab",

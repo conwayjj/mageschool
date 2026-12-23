@@ -2,16 +2,16 @@
   "name": "Far Sight",
   "field": "spirit",
   "tier": 3,
-  "depth": 115,
+  "depth": 45,
   "research": 260,
   "requires": [
     {
       "topic": "warding",
-      "level": 60
+      "level": "intermediate"
     },
     {
       "topic": "weather",
-      "level": 55
+      "level": "intermediate"
     }
   ],
   "effects": [

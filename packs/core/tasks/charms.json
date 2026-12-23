@@ -7,7 +7,7 @@
   "needsTopic": "warding",
   "skill": {
     "topic": "warding",
-    "min": 30
+    "min": "basic"
   },
   "uses": {
     "reagents": 0.05

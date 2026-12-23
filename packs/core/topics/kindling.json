@@ -2,12 +2,12 @@
   "name": "Kindling",
   "field": "elements",
   "tier": 1,
-  "depth": 55,
+  "depth": 42,
   "research": 45,
   "requires": [
     {
       "topic": "letters",
-      "level": 40
+      "level": "basic"
     }
   ],
   "effects": [

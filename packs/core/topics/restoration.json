@@ -2,16 +2,16 @@
   "name": "Restoration",
   "field": "life",
   "tier": 3,
-  "depth": 125,
+  "depth": 50,
   "research": 280,
   "requires": [
     {
       "topic": "mending",
-      "level": 75
+      "level": "advanced"
     },
     {
       "topic": "alchemy",
-      "level": 60
+      "level": "intermediate"
     }
   ],
   "effects": [

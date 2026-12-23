@@ -2,16 +2,16 @@
   "name": "Quickening",
   "field": "life",
   "tier": 2,
-  "depth": 70,
+  "depth": 35,
   "research": 100,
   "requires": [
     {
       "topic": "herblore",
-      "level": 60
+      "level": "intermediate"
     },
     {
       "topic": "kindling",
-      "level": 35
+      "level": "basic"
     }
   ],
   "effects": [

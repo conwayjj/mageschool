@@ -16,10 +16,10 @@ test('a later pack can add, patch and restyle', async () => {
 });
 test('mistakes in a mod are reported with the file name, and do not stop the game', async () => {
   const files = { 'packs/bad/pack.json': { name: 'Bad' }, 'packs/bad/index.json': { topics: ['oops.json'], events: ['e.json'], tasks: ['relax.json'], objects: ['harp.json'] },
-    'packs/bad/topics/oops.json': { name: 'Oops', tier: 1, depth: 0, research: 1, requires: [{ topic: 'nope', level: 5 }] },
+    'packs/bad/topics/oops.json': { name: 'Oops', tier: 1, depth: 0, research: 1, requires: [{ topic: 'nope', level: 5 }, { topic: 'letters', level: 'wizardly' }] },
     'packs/bad/events/e.json': { name: 'E', text: '', when: { moonPhase: 1 }, effects: [{ type: 'explode' }] }, 'packs/bad/objects/harp.json': { remove: true } };
   const c = await loadContent(async p => { if (files[p]) return files[p]; if (p.startsWith('packs/bad')) throw new Error('missing'); return readFile(p); }, ['core', 'bad']);
   const all = c.problems.join('\n');
-  for (const want of [/oops\.json: unknown topic "nope"/, /oops\.json: "depth"/, /unknown condition "moonPhase"/, /unknown effect "explode"/, /relax\.json: missing/]) assert.match(all, want);
+  for (const want of [/oops\.json: unknown level "wizardly"/, /oops\.json: unknown topic "nope"/, /oops\.json: "depth"/, /unknown condition "moonPhase"/, /unknown effect "explode"/, /relax\.json: missing/]) assert.match(all, want);
   assert.equal(c.objects.harp, undefined);
 });

@@ -3,20 +3,21 @@
 import { curve, clamp, makeRandom } from './util.js';
 import { Ground } from './map.js';
 import { check, applyEffects } from './effects.js';
+import { migrate } from './migrate.js';
 import { BEHAVIOURS } from './behaviours.js';
 
 export const SLOTS = ['morning', 'afternoon', 'evening'];
 
 export class World {
   constructor(content, state) {
-    this.c = content; this.s = state; this.random = makeRandom(state);
+    this.c = content; this.s = migrate(state); this.random = makeRandom(state);
     this.listeners = []; this.memo = new Map();
     this.ground = new Ground(this);
   }
 
   static create(content, scenarioId, seed = (Math.random() * 1e9) | 0) {
     const sc = content.scenarios[scenarioId], s = {
-      version: 1, scenario: scenarioId, seed, t: sc.startHour ?? 6, nextId: 1, res: {}, renown: sc.renown || 0,
+      version: 2, scenario: scenarioId, seed, t: sc.startHour ?? 6, nextId: 1, res: {}, renown: sc.renown || 0,
       people: [], rooms: [], objects: [], topics: {}, books: [], goal: sc.goal || null, log: [], graves: [], departed: [],
       candidates: [], pending: [], cooldown: {}, flags: {}, buffs: [], done: {}, orders: { ...sc.orders }, surplus: {}, over: null, won: false,
     };
@@ -160,7 +161,7 @@ export class World {
     for (const r of this.c.topics[topic].requires || []) {
       const lv = r.level * scale;
       if (lv > (out.get(r.topic) || 0)) out.set(r.topic, lv);
-      this.needed(r.topic, out, scale * this.c.rule.learning.foundation);
+      this.needed(r.topic, out, this.c.rule.learning.foundation);
     }
     return out;
   }
@@ -222,8 +223,8 @@ export class World {
   /** Titles are earned: by age, and by how many topics someone has mastered. */
   titleOf(p) {
     if (p.kind !== 'scholar') return p.title;
-    const n = Object.values(p.peak).filter(v => v >= 60).length, a = this.age(p);
-    return (this.c.rule.titles || []).find(t => n >= t.masteries && a >= t.minAge)?.name || p.title;
+    const a = this.age(p), n = level => Object.values(p.peak).filter(v => v >= level).length;
+    return (this.c.rule.titles || []).find(t => a >= t.minAge && n(t.level) >= t.topics)?.name || p.title;
   }
   expectedAge() { return this.c.rule.life.span + this.extraYears(); }
   yearsLeft(p) { return p.lifespan + this.extraYears() - this.age(p); }
@@ -308,10 +309,34 @@ export class World {
   }
 
   touch(p, topic) { p.fresh[topic] = this.s.t; }
-  learn(p, topic, amount) {
-    p.know[topic] = clamp(this.know(p, topic) + amount, 0, 100);
+  /** The level a score has reached, as a place in rule.ranks. -1 is a beginner. */
+  rank(points) { let i = -1; for (const r of this.c.rule.ranks) if (points >= r.at) i++; return i; }
+  rankName(points) { return this.c.rule.ranks[this.rank(points)]?.name || 'Beginner'; }
+  /** Points gained per hour of ordinary study: each level takes more training than the one before. */
+  pointsPerHour(topic, points) {
+    const R = this.c.rule.ranks, i = Math.min(R.length - 1, this.rank(points) + 1);
+    return (R[i].at - (R[i - 1]?.at || 0)) / (this.c.topics[topic].depth * R[i].effort);
+  }
+  /** Hours of ordinary study from nothing to a level. */
+  hoursTo(topic, rank) { return this.c.rule.ranks.slice(0, rank + 1).reduce((n, r) => n + r.effort, 0) * this.c.topics[topic].depth; }
+
+  /** Learning, measured in hours of ordinary study. */
+  learn(p, topic, hours) {
+    const before = this.rank(p.peak[topic] || 0);
+    p.know[topic] = clamp(this.know(p, topic) + hours * this.pointsPerHour(topic, this.know(p, topic)), 0, this.c.rule.learning.max);
     if (p.know[topic] > (p.peak[topic] || 0)) p.peak[topic] = p.know[topic];
     this.touch(p, topic);
+    const now = this.rank(p.peak[topic] || 0);
+    if (now > before) this.rise(p, topic, now);
+  }
+  rise(p, topic, rank) {
+    const R = this.c.rule.ranks, name = this.c.topics[topic].name;
+    if (rank >= R.length - 2) {
+      const what = rank === R.length - 1 ? `transcended ${name}` : `become a master of ${name}`;
+      p.deeds.push(what[0].toUpperCase() + what.slice(1)); this.s.renown += rank === R.length - 1 ? 15 : 3;
+      this.say(`${p.name} has ${what}.`, 'history', { rank });
+    } else if (this.scholars().length <= 4 || rank === R.length - 3) this.say(`${p.name} has reached the ${R[rank].name.toLowerCase()} level in ${name}.`);
+    this.checkMilestones();
   }
 
   // ---- stores -------------------------------------------------------------
@@ -358,7 +383,7 @@ export class World {
     for (const p of [...s.people]) {
       const f = D.perDay * curve(D.byAge, this.age(p)) * this.trait(p, 'forget');
       for (const t in p.know) if (s.t - (p.fresh[t] ?? -1e9) > D.graceDays * 24)
-        p.know[t] = Math.max((p.peak[t] || 0) * D.floor, p.know[t] - f * (0.5 + p.know[t] / 100));
+        p.know[t] = Math.max((p.peak[t] || 0) * D.floor, p.know[t] - f * (0.5 + p.know[t] / 100) / Math.sqrt(this.c.rule.ranks[Math.max(0, this.rank(p.know[t]))].effort));
       if (p.needs.food !== undefined && p.needs.food <= 1) p.lifespan -= this.c.rule.life.starving;
       if (this.yearsLeft(p) <= 0) { this.die(p); continue; }
       if (!p.warned && this.frail(p)) { p.warned = true; this.say(`${p.name} is growing frail. What they know should be taught or written down soon.`, 'warn', { person: p.id }); }

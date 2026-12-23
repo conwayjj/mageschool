@@ -2,20 +2,20 @@
   "name": "The Undying Work",
   "field": "spirit",
   "tier": 5,
-  "depth": 220,
+  "depth": 70,
   "research": 1100,
   "requires": [
     {
       "topic": "longevity",
-      "level": 75
+      "level": "advanced"
     },
     {
       "topic": "chronomancy",
-      "level": 75
+      "level": "intermediate"
     },
     {
       "topic": "soulcraft",
-      "level": 75
+      "level": "intermediate"
     }
   ],
   "lab": "lab",

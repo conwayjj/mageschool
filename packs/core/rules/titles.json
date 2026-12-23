@@ -2,17 +2,20 @@
   "titles": [
     {
       "name": "Archmage",
-      "masteries": 10,
+      "topics": 4,
+      "level": "master",
       "minAge": 45
     },
     {
       "name": "Master",
-      "masteries": 6,
-      "minAge": 32
+      "topics": 1,
+      "level": "master",
+      "minAge": 30
     },
     {
       "name": "Scholar",
-      "masteries": 3,
+      "topics": 3,
+      "level": "intermediate",
       "minAge": 19
     }
   ]

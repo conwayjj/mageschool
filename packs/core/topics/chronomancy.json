@@ -2,16 +2,16 @@
   "name": "Chronomancy",
   "field": "elements",
   "tier": 4,
-  "depth": 180,
+  "depth": 55,
   "research": 540,
   "requires": [
     {
       "topic": "transmutation",
-      "level": 65
+      "level": "intermediate"
     },
     {
       "topic": "scrying",
-      "level": 75
+      "level": "advanced"
     }
   ],
   "lab": "instrument",

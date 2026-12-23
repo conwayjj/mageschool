@@ -59,9 +59,9 @@
       ],
       "lifespan": 70,
       "knows": {
-        "letters": 82,
-        "herblore": 66,
-        "mending": 62
+        "letters": 52,
+        "herblore": 44,
+        "mending": 42
       },
       "look": {
         "robe": "#7a4fb0",
@@ -82,7 +82,7 @@
         "elements"
       ],
       "knows": {
-        "letters": 18
+        "letters": 10
       },
       "look": {
         "robe": "#3f8f63",

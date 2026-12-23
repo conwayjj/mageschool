@@ -6,7 +6,7 @@
   "at": "desk",
   "skill": {
     "topic": "letters",
-    "min": 40
+    "min": "basic"
   },
   "feeds": {
     "wonder": 5

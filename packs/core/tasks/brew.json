@@ -7,7 +7,7 @@
   "needsTopic": "alchemy",
   "skill": {
     "topic": "alchemy",
-    "min": 25
+    "min": "basic"
   },
   "uses": {
     "herbs": 0.5

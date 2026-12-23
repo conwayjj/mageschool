@@ -2,7 +2,7 @@
   "name": "Letters",
   "field": "lore",
   "tier": 1,
-  "depth": 30,
+  "depth": 36,
   "research": 40,
   "requires": [],
   "common": true,

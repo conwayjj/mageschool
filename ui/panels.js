@@ -17,8 +17,15 @@ export function panels(ui) {
   const cost = d => Object.entries(d || {}).map(([r, n]) => `<span class="${w().s.res[r] < n ? 'warn' : ''}">${n} ${esc(c().resources[r].name.toLowerCase())}</span>`).join(', ') || 'Free';
   const face = (p, cls = 'port') => `<canvas class="${cls}" width="16" height="18" data-face="${p.id}"></canvas>`;
   const topicName = t => esc(c().topics[t].name);
-  const reqText = t => list((c().topics[t].requires || []).map(r => `${topicName(r.topic)} ${r.level}`));
+  const reqText = t => list((c().topics[t].requires || []).map(r => `${w().rankName(r.level).toLowerCase()} ${topicName(r.topic)}`));
+  const first = p => esc(p.name.split(' ')[0]);
+  /** Five boxes, one for each level, filling from the left. */
+  const levels = (v, color, peak = 0) => { const R = c().rule.ranks; return `<div class="lv" style="--c:${color}" role="img" aria-label="${esc(w().rankName(v))}">${R.map((r, i) => { const from = R[i - 1]?.at || 0, at = x => pct((x - from) / (r.at - from) * 100), mark = peak - v > 1 && peak > from && peak <= r.at; return `<span><i style="width:${at(v)}%"></i>${mark ? `<b style="left:${at(peak)}%"></b>` : ''}</span>`; }).join('')}</div>`; };
+  const toNext = v => { const R = c().rule.ranks, i = w().rank(v) + 1; if (i >= R.length) return ''; const from = R[i - 1]?.at || 0; return `${Math.floor((v - from) / (R[i].at - from) * 100)}% to ${R[i].name.toLowerCase()}`; };
   const doing = p => { if (!p.act) return 'Standing about'; const t = c().tasks[p.act.task]; if (p.path.length && !t.wander) return `On the way to ${esc(t.name.toLowerCase())}`; return esc(t.verb) + (p.act.topic ? `: ${topicName(p.act.topic)}` : ''); };
+
+  /** How far a book can take somebody on its own. */
+  const reach = b => { const L = c().rule.learning.bookCap, W = w(), i = W.rank(L[0] + L[1] * b.quality); return i < 0 ? 'not even to basic' : `to ${c().rule.ranks[i].name.toLowerCase()}`; };
 
   /** Why the open question is, or is not, moving. */
   function questState() {
@@ -33,7 +40,7 @@ export function panels(ui) {
     else {
       const gap = p => W.missing(p, t).reduce((n, r) => n + r.level - W.know(p, r.topic), 0), near = W.scholars().sort((a, b) => gap(a) - gap(b))[0];
       const m = near && W.missing(near, t)[0]; bad = true;
-      say = m ? `${esc(near.name.split(' ')[0])} is closest: ${topicName(m.topic)} ${Math.floor(W.know(near, m.topic))} of ${m.level}` : 'Nobody is ready';
+      say = m ? `${first(near)} is closest, but needs ${W.rankName(m.level).toLowerCase()} ${topicName(m.topic)}` : 'Nobody is ready';
     }
     return { t, share, say, bad };
   }
@@ -57,8 +64,8 @@ export function panels(ui) {
       return head('People') + `<div class="bd"><p class="soft">${s.people.length} ${s.people.length === 1 ? 'person' : 'people'}, ${beds} ${beds === 1 ? 'bed' : 'beds'}. The bar shows spirits: low spirits slow every task.</p>
       ${s.people.slice().sort((a, b) => (a.kind > b.kind ? 1 : a.kind < b.kind ? -1 : W.age(b) - W.age(a))).map(line).join('')}
       <h3>At the gate this year</h3>${s.candidates.length ? s.candidates.map(p => {
-        const t = c().people[p.template], knows = Object.entries(p.know).filter(k => k[1] > 5);
-        return `<div class="item"><span class="pic">${face(p, '')}</span><span><strong>${esc(p.name)}</strong> <small class="soft">${esc(t.name)}, ${Math.floor(W.age(p))}</small><p>${[p.kind === 'scholar' ? `${talent(p.talent)} mind` : '', ...p.traits.map(x => esc(c().traits[x].name)), p.loves.length ? `drawn to ${esc(p.loves[0])}` : '', p.wage ? `${p.wage} coin a season` : ''].filter(Boolean).join(', ')}</p>${knows.length ? `<p>Knows ${list(knows.map(([k, v]) => `${topicName(k)} ${Math.round(v)}`))}</p>` : ''}</span><button data-do="recruit" data-v="${p.id}" ${W.canPay(t.cost) ? '' : 'disabled'}>Take in<br><small>${cost(t.cost)}</small></button></div>`;
+        const t = c().people[p.template], knows = Object.entries(p.know).filter(k => W.rank(k[1]) >= 0);
+        return `<div class="item"><span class="pic">${face(p, '')}</span><span><strong>${esc(p.name)}</strong> <small class="soft">${esc(t.name)}, ${Math.floor(W.age(p))}</small><p>${[p.kind === 'scholar' ? `${talent(p.talent)} mind` : '', ...p.traits.map(x => esc(c().traits[x].name)), p.loves.length ? `drawn to ${esc(p.loves[0])}` : '', p.wage ? `${p.wage} coin a season` : ''].filter(Boolean).join(', ')}</p>${knows.length ? `<p>Knows ${list(knows.map(([k, v]) => `${topicName(k)} (${W.rankName(v).toLowerCase()})`))}</p>` : ''}</span><button data-do="recruit" data-v="${p.id}" ${W.canPay(t.cost) ? '' : 'disabled'}>Take in<br><small>${cost(t.cost)}</small></button></div>`;
       }).join('') : '<p class="soft">Nobody is waiting. New faces arrive each spring.</p>'}</div>`;
     },
 
@@ -81,7 +88,7 @@ export function panels(ui) {
       ${sch ? `<h3>A lifetime</h3>${lifeCurve(R, age, exp)}` : ''}
       <h3>Needs</h3><div class="needs">${Object.entries(p.needs).map(([n, v]) => `${icon(c().needs[n].icon)}<div><span>${esc(c().needs[n].name)}</span>${bar(v, v < 25 ? 'var(--rose)' : v < 50 ? 'var(--gold)' : 'var(--leaf)')}</div><span class="soft">${Math.round(v)}</span>`).join('')}</div>
       <h3>Timetable</h3><div class="row" style="margin-bottom:10px"><label for="role" class="soft">Role</label><select id="role" data-change="role">${same ? '' : '<option selected value="">Own timetable</option>'}${role.map(r => opt(r.id, r.name, same && r.id === p.role)).join('')}</select></div><div class="slots">${SLOTS.map(slot).join('')}</div>
-      ${know.length ? `<h3>Knowledge</h3><p class="soft small">The white mark is the most they ever knew. Unused knowledge fades.</p><div class="know">${know.map(t => { const fade = W.s.t - (p.fresh[t] ?? -1e9) > R.decay.graceDays * 24 && p.know[t] > (p.peak[t] || 0) * R.decay.floor + .1; return `<span>${topicName(t)}${fade ? ' <small class="warn">fading</small>' : ''}</span>${bar(p.know[t], FIELD(c().topics[t].field), p.peak[t] - p.know[t] > 1 ? `<b style="left:${pct(p.peak[t])}%"></b>` : '')}<span class="soft">${Math.floor(p.know[t])}</span>`; }).join('')}</div>` : ''}
+      ${know.length ? `<h3>Knowledge</h3><p class="soft small">Each box is a level, and each takes more training than the last. The white mark is the most they ever knew: unused knowledge fades.</p><div class="know">${know.map(t => { const fade = W.s.t - (p.fresh[t] ?? -1e9) > R.decay.graceDays * 24 && p.know[t] > (p.peak[t] || 0) * R.decay.floor + .1; return `<div><span>${topicName(t)}</span><strong>${esc(W.rankName(p.know[t]))}</strong>${levels(p.know[t], FIELD(c().topics[t].field), p.peak[t])}<small class="soft">${toNext(p.know[t])}</small>${fade ? '<small class="warn">fading</small>' : ''}</div>`; }).join('')}</div>` : ''}
       ${p.deeds.length ? `<h3>Remembered for</h3>${p.deeds.map(d => `<div>${esc(d)}</div>`).join('')}` : ''}
       ${!c().people[p.template].loyal ? `<p style="margin-top:22px"><button class="quiet" data-do="dismiss" data-v="${p.id}">${ui.sure === 'p' + p.id ? 'Yes, send them away' : 'Ask them to leave'}</button></p>` : ''}</div>`;
     },
@@ -89,25 +96,26 @@ export function panels(ui) {
     magic() {
       const W = w(), T = Object.values(c().topics), tiers = [...new Set(T.map(t => t.tier))].sort((a, b) => a - b), front = W.frontier(), pick = c().topics[ui.topic] || c().topics[front] || T[0];
       const state = t => W.lost(t.id) ? 'lost' : W.found(t.id) ? 'found' : '';
-      const sub = t => { const st = W.s.topics[t.id]; if (W.lost(t.id)) return 'Lost'; if (st.found) { const n = W.s.people.filter(p => W.know(p, t.id) >= 50).length; return `${n} ${n === 1 ? 'master' : 'masters'}${W.book(t.id) ? ', in a book' : ''}`; } return st.progress ? `${Math.floor(st.progress / W.researchHours(t.id) * 100)}% understood` : `Needs ${reqText(t.id) || 'nothing'}`; };
+      const sub = t => { const st = W.s.topics[t.id]; if (W.lost(t.id)) return 'Lost'; if (st.found) { const b = W.bestKnower(t.id); return `${b ? `Best: ${W.rankName(W.know(b, t.id)).toLowerCase()}` : 'Only in a book'}${b && W.book(t.id) ? ', and a book' : ''}`; } return st.progress ? `${Math.floor(st.progress / W.researchHours(t.id) * 100)}% understood` : `Needs ${reqText(t.id) || 'nothing'}`; };
       const st = state(pick), need = pick.requires || [], best = W.bestKnower(pick.id), book = W.book(pick.id);
-      const fx = (pick.effects || []).map(e => ({ yield: () => `${c().tasks[e.task].name} ${e.mult > 1 ? '+' : ''}${Math.round((e.mult - 1) * 100)}% for everyone, while someone at the school has mastered it`, skill: () => `Better at this: ${c().tasks[e.task].name.toLowerCase()}`, lifespan: () => `Everyone lives ${e.add} years longer, while someone keeps it alive` }[e.type]?.())).filter(Boolean);
+      const fx = (pick.effects || []).map(e => ({ yield: () => `${c().tasks[e.task].name} ${e.mult > 1 ? '+' : ''}${Math.round((e.mult - 1) * 100)}% for everyone, while someone here is at least ${W.rankName(c().rule.learning.heldAt).toLowerCase()}`, skill: () => `Better at this: ${c().tasks[e.task].name.toLowerCase()}`, lifespan: () => `Everyone lives ${e.add} years longer, while someone here is at least ${W.rankName(c().rule.learning.heldAt).toLowerCase()}` }[e.type]?.())).filter(Boolean);
       const opens = [...Object.values(c().objects), ...Object.values(c().rooms), ...Object.values(c().tasks)].filter(o => o.needsTopic === pick.id).map(o => o.name);
       return head('Magic') + `<div class="bd"><div class="tree" id="tree">${tiers.map(n => `<div class="col">${T.filter(t => t.tier === n).map(t => `<button class="topic ${state(t)} ${W.s.goal === t.id ? 'goal' : ''}" id="t-${t.id}" style="--f:${FIELD(t.field)}" data-do="topic" data-v="${t.id}" aria-pressed="${pick.id === t.id}"><strong>${esc(t.name)}</strong><small>${sub(t)}</small></button>`).join('')}</div>`).join('')}<svg id="links"></svg></div>
       <div class="now"><div class="row wrap"><h2 class="grow">${esc(pick.name)}</h2>${st === 'found' ? '' : W.s.goal === pick.id ? '<span class="gold">This is the school’s great question</span>' : `<button class="go" data-do="goal" data-v="${pick.id}">Make this our great question</button>`}</div>
       <p style="margin-top:8px">${esc(pick.blurb)}</p>
       ${need.length ? `<p><span class="soft">One person must hold all of this at once to research it:</span> ${reqText(pick.id)}.</p>` : ''}
-      <p class="soft">${st === 'found' ? '' : `About ${years(W.researchHours(pick.id) / 40)} of full-time research for one person. `}About ${years(pick.depth / 40)} of ordinary study to learn.</p>
+      <p class="soft">${st === 'found' ? '' : `About ${years(W.researchHours(pick.id) / 40)} of full-time research for one person. `}</p>
       ${fx.length ? `<p class="good">${fx.map(esc).join('. ')}.</p>` : ''}${opens.length ? `<p class="good">Opens up: ${esc(list(opens))}.</p>` : ''}
-      ${st === 'lost' ? '<p class="warn">Nobody living knows this, and there is no book. It can be recovered in half the time.</p>' : W.found(pick.id) ? `<p>${best ? `Best understood by ${esc(best.name)} (${Math.floor(W.know(best, pick.id))}). ` : ''}${book ? `The book by ${esc(book.author)} is ${quality(book.quality)}.` : '<span class="warn">There is no book on it yet.</span>'}</p>` : ''}
+      ${st === 'lost' ? '<p class="warn">Nobody living knows this, and there is no book. It can be recovered in half the time.</p>' : W.found(pick.id) ? `<p>${best ? `Best understood by ${esc(best.name)} (${W.rankName(W.know(best, pick.id)).toLowerCase()}). ` : ''}${book ? `The book by ${esc(book.author)} is ${quality(book.quality)}, and can take a reader ${reach(book)}.` : '<span class="warn">There is no book on it yet.</span>'}</p>` : ''}
+      <h3>Years of ordinary study to reach each level</h3><div class="ladder">${c().rule.ranks.map((k, i) => { const n = W.s.people.filter(p => W.rank(W.know(p, pick.id)) === i); return `<div><strong>${esc(k.name)}</strong><span>${years(W.hoursTo(pick.id, i) / 40)}</span><small class="soft">${n.length ? esc(list(n.slice(0, 2).map(p => p.name.split(' ')[0]))) + (n.length > 2 ? ` and ${n.length - 2} more` : '') : 'nobody'}</small></div>`; }).join('')}</div><p class="soft small">Good teachers, books and rooms cut these times to a fraction. Studying alone multiplies them.</p>
       ${W.s.goal === pick.id && front && front !== pick.id ? `<p class="gold">The way there starts with ${topicName(front)}.</p>` : ''}</div></div>`;
     },
 
     library() {
-      const W = w(), s = W.s, space = W.shelfSpace(), risk = Object.keys(c().topics).filter(t => W.found(t) && !W.lost(t)).map(t => ({ t, n: s.people.filter(p => W.know(p, t) >= 30).length, b: W.book(t) })).filter(x => !x.b).sort((a, b) => a.n - b.n);
+      const W = w(), s = W.s, space = W.shelfSpace(), risk = Object.keys(c().topics).filter(t => W.found(t) && !W.lost(t)).map(t => ({ t, n: s.people.filter(p => W.rank(W.know(p, t)) >= 0).length, b: W.book(t) })).filter(x => !x.b).sort((a, b) => a.n - b.n);
       return head('Library') + `<div class="bd"><p class="soft">${s.books.length} ${s.books.length === 1 ? 'book' : 'books'}, shelf space for ${space}. A clearer book teaches faster and takes a reader further. Each writer builds on the last one's book.</p>
-      ${s.books.map(b => `<div class="item" style="grid-template-columns:1fr 92px"><span><strong>${esc(b.title)}</strong><p>${esc(b.author)}, year ${b.year}${b.before?.length ? `. After ${esc(list([...new Set(b.before)]))}` : ''}</p></span><span>${b.topic ? `${bar(b.quality * 100, FIELD(c().topics[b.topic].field))}<small class="soft">${quality(b.quality)}</small>` : '<small class="soft">a curiosity</small>'}</span></div>`).join('') || `<p>${space ? 'The shelves are empty. Someone who knows a topic to 55 can write the first book.' : 'Build a bookshelf, and someone who knows a topic to 55 can write the first book.'}</p>`}
-      ${risk.length ? `<h3>Held only in memory</h3>${risk.map(x => { const p = W.bestKnower(x.t); return `<div class="item" style="grid-template-columns:1fr auto"><span><strong>${topicName(x.t)}</strong><p>${p ? `${esc(p.name)} knows it best (${Math.floor(W.know(p, x.t))})` : ''}</p></span><small class="${x.n < 2 ? 'warn' : 'soft'}">${x.n < 2 ? 'one death from lost' : `${x.n} know it`}</small></div>`; }).join('')}` : ''}</div>`;
+      ${s.books.map(b => `<div class="item" style="grid-template-columns:1fr 128px"><span><strong>${esc(b.title)}</strong><p>${esc(b.author)}, year ${b.year}${b.before?.length ? `. After ${esc(list([...new Set(b.before)]))}` : ''}</p></span><span>${b.topic ? `${bar(b.quality * 100, FIELD(c().topics[b.topic].field))}<small class="soft">${quality(b.quality)}, ${reach(b)}</small>` : '<small class="soft">a curiosity</small>'}</span></div>`).join('') || `<p>${space ? `The shelves are empty. Someone at the ${W.rankName(c().rule.books.masteryNeeded).toLowerCase()} level can write the first book.` : `Build a bookshelf, and someone at the ${W.rankName(c().rule.books.masteryNeeded).toLowerCase()} level can write the first book.`}</p>`}
+      ${risk.length ? `<h3>Held only in memory</h3>${risk.map(x => { const p = W.bestKnower(x.t); return `<div class="item" style="grid-template-columns:1fr auto"><span><strong>${topicName(x.t)}</strong><p>${p ? `${esc(p.name)} knows it best (${W.rankName(W.know(p, x.t)).toLowerCase()})` : ''}</p></span><small class="${x.n < 2 ? 'warn' : 'soft'}">${x.n < 2 ? 'one death from lost' : `${x.n} know it`}</small></div>`; }).join('')}` : ''}</div>`;
     },
 
     stores() {

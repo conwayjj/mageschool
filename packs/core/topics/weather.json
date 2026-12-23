@@ -2,16 +2,16 @@
   "name": "Weathercalling",
   "field": "elements",
   "tier": 2,
-  "depth": 80,
+  "depth": 35,
   "research": 120,
   "requires": [
     {
       "topic": "kindling",
-      "level": 60
+      "level": "intermediate"
     },
     {
       "topic": "herblore",
-      "level": 40
+      "level": "basic"
     }
   ],
   "effects": [

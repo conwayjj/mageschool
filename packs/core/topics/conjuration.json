@@ -2,16 +2,16 @@
   "name": "Conjuration",
   "field": "spirit",
   "tier": 3,
-  "depth": 120,
+  "depth": 45,
   "research": 270,
   "requires": [
     {
       "topic": "warding",
-      "level": 70
+      "level": "advanced"
     },
     {
       "topic": "quickening",
-      "level": 50
+      "level": "intermediate"
     }
   ],
   "effects": [

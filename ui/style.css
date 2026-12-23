@@ -62,7 +62,15 @@ button.item:hover:not(:disabled){background:var(--raise)}
 .pic img,.pic canvas{image-rendering:pixelated;max-width:52px;max-height:52px;object-fit:contain}
 .item p{margin:0;font-size:14px;color:var(--soft);line-height:1.35}
 .needs{display:grid;grid-template-columns:28px 1fr 34px;gap:5px 9px;align-items:center;font-size:14px}
-.know{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr) 30px;gap:6px 10px;align-items:center;font-size:15px}
+.know{display:grid;gap:12px}
+.know>div{display:grid;grid-template-columns:1fr auto;gap:3px 10px}
+.know strong{text-align:right}.know .lv{grid-column:1/-1}
+.lv{display:grid;grid-auto-flow:column;grid-auto-columns:1fr;gap:3px}
+.lv span{height:12px;background:#22122a;border-radius:2px;position:relative;overflow:hidden}
+.lv i{display:block;height:100%;background:var(--c)}
+.lv b{position:absolute;top:0;bottom:0;width:2px;margin-left:-2px;background:#fff}
+.ladder{display:grid;grid-template-columns:repeat(auto-fit,minmax(112px,1fr));gap:8px;margin-bottom:8px}
+.ladder div{background:#25152d;border-radius:4px;padding:8px 10px;display:grid}
 .slots{display:grid;grid-template-columns:84px 1fr;gap:6px 10px;align-items:center}
 .why{display:grid;grid-template-columns:1fr auto;gap:2px 12px;font-size:14px;margin-top:6px}
 .why b{font-variant-numeric:tabular-nums;font-weight:400;text-align:right}

@@ -8,9 +8,9 @@
     "coin": 70
   },
   "knows": {
-    "letters": [55, 85],
-    "herblore": [10, 60],
-    "kindling": [0, 45]
+    "letters": [25, 55],
+    "herblore": [5, 42],
+    "kindling": [0, 30]
   },
   "when": {
     "renown": {

@@ -36,13 +36,16 @@ Open any file in `packs/core` for a full example.
 | --- | --- |
 | `field` | `life`, `lore`, `elements`, `matter`, `spirit`, or a new word. People are drawn to fields. |
 | `tier` | Column in the Magic panel. |
-| `depth` | Study hours to learn it at ordinary speed. About 40 a year. |
+| `depth` | Hours of ordinary study to reach the basic level. About 40 a year. Higher levels cost multiples of this. |
 | `research` | Research hours to discover it. |
-| `requires` | `[{ "topic": "kindling", "level": 50 }]`: what one person must know, all at once. |
+| `requires` | `[{ "topic": "kindling", "level": "intermediate" }]`: what one person must know, all at once. |
 | `lab` | Tag of the object needed to research it. Leave out for an ordinary desk. |
 | `common` | `true` if anyone can learn it with no teacher or book. |
-| `effects` | `yield` (`task`, `mult`) helps everyone while someone alive has mastered it. `skill` (`task`, `add`) helps only the person who knows it. `lifespan` (`add` years). |
+| `effects` | `yield` (`task`, `mult`) helps everyone while someone alive is at least intermediate. `skill` (`task`, `add`) helps only the person who knows it. `lifespan` (`add` years). |
 | `wins`, `ending` | Marks the last magic, and what to say when it falls. |
+
+### Knowledge levels
+The levels are `basic`, `intermediate`, `advanced`, `master` and `transcendent`. Use these names wherever a file asks for a level. They are defined under `ranks` in `rules/learning.json`: `effort` is the cost of each step, as a multiple of a topic's `depth`. Behind the names is a score, where each level is worth 20 points, and a plain number works too if you want a requirement between two levels.
 
 ### objects
 `size` in tiles, `cost`, `where` (`inside`, `outside`, `any`), `category` (build menu tab), `sprite`, `blurb`, `needsTopic`, and:

@@ -2,16 +2,16 @@
   "name": "Warding",
   "field": "elements",
   "tier": 2,
-  "depth": 80,
+  "depth": 40,
   "research": 110,
   "requires": [
     {
       "topic": "kindling",
-      "level": 55
+      "level": "intermediate"
     },
     {
       "topic": "letters",
-      "level": 50
+      "level": "basic"
     }
   ],
   "blurb": "A line drawn in the right mind will hold where a wall would not."

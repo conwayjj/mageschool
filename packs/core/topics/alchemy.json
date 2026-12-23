@@ -2,16 +2,16 @@
   "name": "Alchemy",
   "field": "matter",
   "tier": 2,
-  "depth": 85,
+  "depth": 40,
   "research": 130,
   "requires": [
     {
       "topic": "herblore",
-      "level": 60
+      "level": "intermediate"
     },
     {
       "topic": "kindling",
-      "level": 50
+      "level": "intermediate"
     }
   ],
   "blurb": "Fire, patience, glassware, and a tolerance for smells."

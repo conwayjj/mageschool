@@ -67,8 +67,8 @@ export function pickTopic(w, p, room) {
   const L = w.c.rule.learning, target = w.frontier(), wants = [];
   const need = target ? w.needed(target) : new Map();
   const seen = new Set();
-  for (const [t, lv] of need) if (w.know(p, t) < Math.min(98, lv + L.margin) && w.canLearn(p, t)) { wants.push([t, 100 + (lv - w.know(p, t)) * 0.2 + (w.know(p, t) >= lv ? -60 : 0)]); seen.add(t); }
-  for (const t of Object.keys(w.c.topics)) if (!seen.has(t) && w.know(p, t) < 98 && w.canLearn(p, t))
+  for (const [t, lv] of need) if (w.know(p, t) < Math.min(L.max - 1, lv + L.margin) && w.canLearn(p, t)) { wants.push([t, 100 + (lv - w.know(p, t)) * 0.2 + (w.know(p, t) >= lv ? -60 : 0)]); seen.add(t); }
+  for (const t of Object.keys(w.c.topics)) if (!seen.has(t) && w.know(p, t) < L.max - 1 && w.canLearn(p, t))
     wants.push([t, (p.loves.includes(w.c.topics[t].field) ? 30 : 10) + (need.has(t) ? 15 : 0) + (100 - w.know(p, t)) * 0.1]);
   if (!wants.length) return Object.keys(p.know).filter(t => w.found(t)).sort((a, b) => p.know[a] - p.know[b])[0] || null; // nothing new: reread the shakiest
   const teachers = room >= 0 ? teachersIn(w, room, p) : [];
@@ -84,7 +84,7 @@ export function researchRate(w, p, topic, obj) {
   const reqs = w.c.topics[topic].requires || [], room = obj ? w.ground.roomAt(obj.x, obj.y) : -1;
   f('Age', curve(w.c.rule.curves.research, w.age(p)), `${Math.floor(w.age(p))} years old`);
   const over = reqs.length ? reqs.reduce((n, r) => n + w.know(p, r.topic), 0) / reqs.length : 50;
-  f('Grasp of the foundations', 0.5 + over / 100, `${Math.round(over)} on average`);
+  f('Grasp of the foundations', 0.6 + over / 80, w.rankName(over).toLowerCase() + ' on average');
   const s = w.surroundings(room, 'research', obj);
   f('Laboratory', s.mult, s.parts.map(x => x.label).join(', ') || 'bare');
   f('Talent', p.talent * w.trait(p, 'research'));
@@ -97,7 +97,7 @@ export function researchRate(w, p, topic, obj) {
 
 export function workRate(w, p, task) {
   let m = w.surroundings(w.object(p.act?.obj) ? w.ground.roomAt(w.object(p.act.obj).x, w.object(p.act.obj).y) : -1, task.id, w.object(p.act?.obj)).mult;
-  if (task.skill) m *= 0.4 + 0.9 * w.know(p, task.skill.topic) / 100;
+  if (task.skill) m *= 0.6 + 1.1 * w.know(p, task.skill.topic) / 100;
   return m * w.spirit(p) * w.trait(p, 'work') * w.schoolMult('yield', task.id) * (p.kind === 'staff' ? p.talent : 1) * curve(w.c.rule.curves.work, w.age(p));
 }
 
@@ -147,7 +147,7 @@ export const BEHAVIOURS = {
 
   work: {
     begin(w, p, task) {
-      if (task.skill && w.know(p, task.skill.topic) < task.skill.min) return { why: `needs ${w.c.topics[task.skill.topic].name} at ${task.skill.min}` };
+      if (task.skill && w.know(p, task.skill.topic) < task.skill.min) return { why: `needs ${w.rankName(task.skill.min).toLowerCase()} ${w.c.topics[task.skill.topic].name}` };
       if (task.without === undefined && Object.keys(task.uses || {}).some(r => w.s.res[r] < 1)) return { why: `out of ${Object.keys(task.uses).filter(r => w.s.res[r] < 1).map(r => w.c.resources[r].name.toLowerCase()).join(' and ')}` };
       if (task.wander) { const o = p.act?.task === task.id && p.act.left > 0 ? [p.x, p.y] : floorSpot(w, -1, home(w)); return { to: o, left: 1.5 }; }
       return place(w, p, task);
@@ -160,7 +160,7 @@ export const BEHAVIOURS = {
       else for (const [r, n] of uses) w.s.res[r] -= n * dt * (task.usesScale ? m : 1);
       for (const [r, n] of Object.entries(task.gives || {})) w.s.res[r] = Math.max(0, w.s.res[r] + n * m * dt);
       if (task.renown) w.s.renown += task.renown * m * dt;
-      if (task.skill) { const t = task.skill.topic, L = w.c.rule.learning; w.touch(p, t); if (w.know(p, t) < Math.min(L.practiceCap, p.peak[t] + 1)) w.learn(p, t, L.practice * dt); }
+      if (task.skill) { const t = task.skill.topic, L = w.c.rule.learning; w.touch(p, t); if (w.know(p, t) < L.practiceCap) w.learn(p, t, L.practice * dt); }
       for (const [n, v] of Object.entries(task.feeds || {})) if (n in p.needs) p.needs[n] = clamp(p.needs[n] + v * dt, 0, 100);
     },
   },
@@ -175,8 +175,8 @@ export const BEHAVIOURS = {
       return { to, obj, topic, left: 1.5 };
     },
     run(w, p, task, dt) {
-      const t = p.act.topic, m = w.know(p, t), { rate } = studyRate(w, p, t, w.object(p.act.obj));
-      w.learn(p, t, rate * dt * 100 / w.c.topics[t].depth * (1.35 - 0.7 * m / 100));
+      const t = p.act.topic, { rate } = studyRate(w, p, t, w.object(p.act.obj));
+      w.learn(p, t, rate * dt);
       const love = p.loves.includes(w.c.topics[t].field) ? w.c.rule.learning.loveJoy : 1;
       for (const [n, v] of Object.entries(task.feeds || {})) if (n in p.needs) p.needs[n] = clamp(p.needs[n] + v * love * dt, 0, 100);
     },
@@ -212,7 +212,7 @@ export const BEHAVIOURS = {
       const topic = w.frontier();
       if (!topic) return { why: 'choose a question for the school to pursue' };
       const miss = w.missing(p, topic);
-      if (miss.length) return { why: `not ready: ${miss.map(r => `${w.c.topics[r.topic].name} ${Math.floor(w.know(p, r.topic))} of ${r.level}`).join(', ')}` };
+      if (miss.length) return { why: `not ready: ${miss.map(r => `needs ${w.rankName(r.level).toLowerCase()} ${w.c.topics[r.topic].name}`).join(', ')}` };
       const got = place(w, p, task, w.c.topics[topic].lab || task.at);
       return got.why ? got : { ...got, topic };
     },
@@ -221,7 +221,8 @@ export const BEHAVIOURS = {
       if (st.found && !w.lost(t)) { p.act.left = 0; return; }
       const gain = researchRate(w, p, t, w.object(p.act.obj)).rate * dt;
       st.progress += gain; st.by[p.id] = (st.by[p.id] || 0) + gain;
-      for (const r of w.c.topics[t].requires || []) w.touch(p, r.topic);
+      const reqs = w.c.topics[t].requires || []; // working at the edge deepens the ground beneath it
+      for (const r of reqs) if (w.know(p, r.topic) < w.c.rule.learning.practiceCap) w.learn(p, r.topic, w.c.rule.learning.practice * dt / reqs.length); else w.touch(p, r.topic);
       for (const [n, v] of Object.entries(task.feeds || {})) if (n in p.needs) p.needs[n] = clamp(p.needs[n] + v * dt, 0, 100);
       if (st.progress >= w.researchHours(t)) { w.discover(t, p); p.act.left = 0; }
     },
@@ -230,11 +231,11 @@ export const BEHAVIOURS = {
   write: {
     begin(w, p, task, plan) {
       const B = w.c.rule.books;
-      if (task.skill && w.know(p, task.skill.topic) < task.skill.min) return { why: `needs ${w.c.topics[task.skill.topic].name} at ${task.skill.min}` };
+      if (task.skill && w.know(p, task.skill.topic) < task.skill.min) return { why: `needs ${w.rankName(task.skill.min).toLowerCase()} ${w.c.topics[task.skill.topic].name}` };
       if (p.draft && w.know(p, p.draft.topic) < 20) p.draft = null;
       if (!p.draft) {
         const topic = plan.topic && w.know(p, plan.topic) >= B.masteryNeeded ? plan.topic : pickBook(w, p);
-        if (!topic) return { why: !w.shelfSpace() ? 'there is no bookshelf' : w.s.books.length >= w.shelfSpace() ? 'the shelves are full' : `nothing to add yet (needs mastery of ${B.masteryNeeded})` };
+        if (!topic) return { why: !w.shelfSpace() ? 'there is no bookshelf' : w.s.books.length >= w.shelfSpace() ? 'the shelves are full' : `nothing to add yet (first reach ${w.rankName(B.masteryNeeded).toLowerCase()} in something)` };
         if (!w.canPay(B.cost)) return { why: `needs ${Object.entries(B.cost).map(([r, n]) => `${n} ${w.c.resources[r].name.toLowerCase()}`).join(', ')}` };
         const got = place(w, p, task); if (got.why) return got;
         w.pay(B.cost); p.draft = { topic, done: 0, hours: B.hours + B.perDepth * w.c.topics[topic].depth };

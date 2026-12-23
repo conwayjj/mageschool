@@ -45,8 +45,25 @@ export async function loadContent(read, packIds, root = 'packs') {
   c.rule = {};
   for (const r of Object.values(c.rules)) merge(c.rule, clone(r));
   delete c.rule.id; delete c.rule.file;
+  resolveLevels(c);
   c.problems.push(...validate(c));
   return c;
+}
+
+/** Content names knowledge levels ("basic", "advanced"); the engine counts in points. Plain numbers work too. */
+function resolveLevels(c) {
+  const ranks = c.rule.ranks || [];
+  const at = (file, v) => {
+    if (typeof v !== 'string') return v;
+    const r = ranks.find(r => r.id === v); if (r) return r.at;
+    c.problems.push(`${file}: unknown level "${v}" (choose from ${ranks.map(r => r.id).join(', ')})`); return 0;
+  };
+  const put = (file, o, k) => { if (o && k in o) o[k] = at(file, o[k]); };
+  for (const t of Object.values(c.topics)) for (const r of t.requires || []) put(t.file, r, 'level');
+  for (const t of Object.values(c.tasks)) put(t.file, t.skill, 'min');
+  for (const e of [...Object.values(c.events), ...Object.values(c.milestones), ...Object.values(c.people)]) put(e.file, e.when?.mastery, 'level');
+  for (const p of [...Object.values(c.people), ...Object.values(c.scenarios).flatMap(s => s.people.map(p => ({ ...p, file: s.file })))]) for (const k of Object.keys(p.knows || {})) p.knows[k] = Array.isArray(p.knows[k]) ? p.knows[k].map(v => at(p.file, v)) : at(p.file, p.knows[k]);
+  for (const [o, ks] of [[c.rule.learning, ['heldAt', 'practiceCap']], [c.rule.teaching, ['masteryNeeded']], [c.rule.research, ['finderMastery', 'helperMastery']], [c.rule.books, ['masteryNeeded']], ...(c.rule.titles || []).map(t => [t, ['level']])]) for (const k of ks) put('rules', o, k);
 }
 
 /** Cross-checks every reference so a typo in a mod is reported by file name. */

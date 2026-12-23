@@ -2,12 +2,12 @@
   "name": "Mending",
   "field": "life",
   "tier": 1,
-  "depth": 55,
+  "depth": 58,
   "research": 70,
   "requires": [
     {
       "topic": "herblore",
-      "level": 30
+      "level": "basic"
     }
   ],
   "effects": [

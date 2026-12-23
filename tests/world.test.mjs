@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { World } from '../engine/world.js';
-import { studyRate, bookQuality, teachSkill, researchRate } from '../engine/behaviours.js';
+import { BEHAVIOURS, workRate, studyRate, bookQuality, teachSkill, researchRate } from '../engine/behaviours.js';
 import { newWorld, play } from './bot.mjs';
 
 const pair = async () => { const w = await newWorld(5), [master, pupil] = w.s.people; return { w, master, pupil }; };
@@ -21,9 +21,9 @@ test('the young learn best, and the old teach best', async () => {
   const [young, old] = [at(16), at(65)]; assert.ok(young[0] > old[0] * 3); assert.ok(old[1] > young[1] * 2);
 });
 test('unused knowledge fades, but never entirely', async () => {
-  const { w, master } = await pair(); master.lifespan = 500; master.know.letters = master.peak.letters = 90; const s = master.know.letters;
-  for (let i = 0; i < 40; i++) { w.s.t += 24; w.newDay(); w.s.pending = []; } assert.ok(master.know.letters < s - 5);
-  for (let i = 0; i < 900; i++) { w.s.t += 24; master.lifespan = 5000; w.newDay(); w.s.pending = []; } assert.ok(master.know.letters >= 27 - 1e-9);
+  const { w, master } = await pair(); master.lifespan = 500; master.know.letters = master.peak.letters = 55; const s = master.know.letters;
+  for (let i = 0; i < 40; i++) { w.s.t += 24; w.newDay(); w.s.pending = []; } assert.ok(master.know.letters < s - 3);
+  for (let i = 0; i < 1500; i++) { w.s.t += 24; master.lifespan = 5000; w.newDay(); w.s.pending = []; } assert.ok(Math.abs(master.know.letters - 22) < 1e-6);
 });
 test('magic held by one person dies with them, unless it was written down', async () => {
   const { w, master, pupil } = await pair(); w.discover('kindling', master); assert.ok(!w.lost('kindling'));
@@ -54,4 +54,25 @@ test('a school left almost alone survives its first ten years', async () => {
 test('a well-run school keeps discovering across generations, with sound numbers', async () => {
   const w = await newWorld(1); play(w, 80); const found = Object.values(w.s.topics).filter(t => t.finder).length; assert.ok(found >= 7, `${found} discoveries`); assert.ok(w.s.graves.length > 0);
   JSON.stringify(w.s, (k, v) => { if (typeof v === 'number') assert.ok(Number.isFinite(v), k); return v; }); for (const [r, n] of Object.entries(w.s.res)) assert.ok(n >= 0, r);
+});
+test('each level takes more training than the last', async () => {
+  const { w } = await pair(); const h = w.c.rule.ranks.map((_, i) => w.hoursTo('mending', i)), steps = h.map((x, i) => x - (h[i - 1] || 0));
+  for (let i = 1; i < steps.length; i++) assert.ok(steps[i] > steps[i - 1]);
+  assert.ok(h[0] / 40 >= 1 && h[0] / 40 <= 2, 'basic takes a year or two'); assert.ok(h[3] / 40 > 10, 'mastery takes decades of ordinary study');
+});
+test('basic mending is enough to run the clinic, and a master heals far more', async () => {
+  const { w, pupil } = await pair(), clinic = w.c.tasks.clinic, begin = () => BEHAVIOURS.work.begin(w, pupil, clinic).why;
+  pupil.know.mending = 19; assert.match(begin(), /basic Mending/); pupil.know.mending = 20; assert.equal(begin(), undefined);
+  const basic = workRate(w, pupil, clinic); pupil.know.mending = 80; assert.ok(workRate(w, pupil, clinic) > basic * 1.7);
+});
+test('nobody reaches mastery in the hut, however long they study', async () => {
+  const { w, pupil } = await pair(); w.s.res.coin = 500; w.build('objects', 'desk', 20, 17); for (const k of ['morning', 'afternoon']) pupil.slots[k] = { task: 'study', topic: 'mending' };
+  while (w.year < 30 && !w.s.over) { while (w.s.pending.length) w.answer(w.c.events[w.s.pending[0].event].choices.length - 1); w.step(.25); }
+  assert.ok(pupil.peak.mending >= 40 && pupil.peak.mending < 80, String(pupil.peak.mending));
+});
+test('a version 1 save is converted once, and nobody loses a trade they had', async () => {
+  const w = await newWorld(3), s = JSON.parse(JSON.stringify(w.s)); s.version = 1; const [a, b] = s.people;
+  a.know = { mending: 62, letters: 98 }; a.peak = { mending: 62, letters: 98 }; b.know = { mending: 16 }; b.peak = { mending: 20 };
+  const n = new World(w.c, s), at = p => p.know; assert.equal(n.s.version, 2); assert.equal(n.rankName(at(a).letters), 'Advanced'); assert.equal(n.rankName(at(a).mending), 'Intermediate'); assert.equal(n.rankName(at(b).mending), 'Basic');
+  const again = new World(w.c, JSON.parse(JSON.stringify(n.s))); assert.deepEqual(again.s.people[0].know, n.s.people[0].know);
 });

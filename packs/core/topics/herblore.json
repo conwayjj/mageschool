@@ -2,7 +2,7 @@
   "name": "Herblore",
   "field": "life",
   "tier": 1,
-  "depth": 40,
+  "depth": 38,
   "research": 50,
   "requires": [],
   "common": true,

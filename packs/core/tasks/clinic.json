@@ -6,7 +6,7 @@
   "at": "clinic",
   "skill": {
     "topic": "mending",
-    "min": 15
+    "min": "basic"
   },
   "gives": {
     "coin": 2.6

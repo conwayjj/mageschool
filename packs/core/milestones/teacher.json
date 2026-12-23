@@ -1,11 +1,11 @@
 {
   "order": 7,
   "name": "The second art",
-  "hint": "Have someone reach 60 in The Art of Teaching.",
+  "hint": "Have someone reach the intermediate level in The Art of Teaching.",
   "when": {
     "mastery": {
       "topic": "pedagogy",
-      "level": 60
+      "level": "intermediate"
     }
   },
   "effects": [

@@ -2,16 +2,16 @@
   "name": "Transmutation",
   "field": "matter",
   "tier": 3,
-  "depth": 130,
+  "depth": 50,
   "research": 300,
   "requires": [
     {
       "topic": "alchemy",
-      "level": 75
+      "level": "advanced"
     },
     {
       "topic": "warding",
-      "level": 55
+      "level": "intermediate"
     }
   ],
   "effects": [
