@@ -1,0 +1,14 @@
+{
+  "name": "A good harvest",
+  "text": "The village has more than it can store, and shares.",
+  "when": {
+    "season": "autumn"
+  },
+  "effects": [
+    {
+      "type": "give",
+      "res": "produce",
+      "amount": 18
+    }
+  ]
+}

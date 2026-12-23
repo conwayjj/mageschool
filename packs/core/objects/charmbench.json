@@ -1,0 +1,16 @@
+{
+  "name": "Charmwright's bench",
+  "category": "Work",
+  "size": [2, 1],
+  "cost": {
+    "coin": 90
+  },
+  "sprite": "charmbench",
+  "where": "inside",
+  "tags": [
+    "charmbench"
+  ],
+  "use": [0, 1],
+  "needsTopic": "warding",
+  "blurb": "Wards for barns, cradles and fishing boats."
+}

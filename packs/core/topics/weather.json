@@ -1,0 +1,25 @@
+{
+  "name": "Weathercalling",
+  "field": "elements",
+  "tier": 2,
+  "depth": 80,
+  "research": 120,
+  "requires": [
+    {
+      "topic": "kindling",
+      "level": 60
+    },
+    {
+      "topic": "herblore",
+      "level": 40
+    }
+  ],
+  "effects": [
+    {
+      "type": "yield",
+      "task": "farm",
+      "mult": 1.3
+    }
+  ],
+  "blurb": "The sky can be reasoned with, provided one starts early in the day."
+}

@@ -1,0 +1,7 @@
+{
+  "name": "Rest",
+  "icon": "need-rest",
+  "drain": 4.6,
+  "asleep": 0,
+  "weight": 1
+}

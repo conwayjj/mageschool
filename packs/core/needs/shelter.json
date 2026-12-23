@@ -1,0 +1,7 @@
+{
+  "name": "Shelter",
+  "icon": "need-shelter",
+  "drain": 1.6,
+  "asleep": 0,
+  "weight": 0.8
+}

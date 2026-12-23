@@ -1,0 +1,23 @@
+{
+  "name": "Run the clinic",
+  "verb": "Treating villagers",
+  "icon": "task-clinic",
+  "kind": "work",
+  "at": "clinic",
+  "skill": {
+    "topic": "mending",
+    "min": 15
+  },
+  "gives": {
+    "coin": 2.6
+  },
+  "uses": {
+    "herbs": 0.16
+  },
+  "without": 0.6,
+  "renown": 0.02,
+  "feeds": {
+    "fun": -0.5
+  },
+  "group": "work"
+}

@@ -1,0 +1,26 @@
+{
+  "name": "Hearth",
+  "category": "Living",
+  "size": [2, 1],
+  "cost": {
+    "coin": 35
+  },
+  "sprite": "hearth",
+  "where": "inside",
+  "glow": 56,
+  "tags": [
+    "stove"
+  ],
+  "use": [0, 1],
+  "boosts": [
+    {
+      "task": "sleep",
+      "add": 0.12
+    },
+    {
+      "task": "relax",
+      "add": 0.2
+    }
+  ],
+  "blurb": "Cooks food and warms anyone sleeping in the room."
+}

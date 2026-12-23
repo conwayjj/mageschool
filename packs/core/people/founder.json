@@ -1,0 +1,9 @@
+{
+  "name": "Wizard",
+  "kind": "scholar",
+  "talent": [0.8, 1.25],
+  "special": true,
+  "loyal": true,
+  "age": [28, 28],
+  "role": "founder"
+}

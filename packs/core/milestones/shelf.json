@@ -1,0 +1,22 @@
+{
+  "order": 9,
+  "name": "A real library",
+  "hint": "Own eight books.",
+  "when": {
+    "books": {
+      "min": 8
+    }
+  },
+  "effects": [
+    {
+      "type": "renown",
+      "amount": 12
+    },
+    {
+      "type": "give",
+      "res": "coin",
+      "amount": 120
+    }
+  ],
+  "praise": "The dead are teaching now."
+}

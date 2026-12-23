@@ -1,0 +1,36 @@
+{
+  "name": "Left at the gate",
+  "text": "A child is sitting on the wall by the gate with a bag and no explanation. They ask whether this is where the magic is.",
+  "once": true,
+  "when": {
+    "year": {
+      "min": 4
+    }
+  },
+  "choices": [
+    {
+      "label": "Take them in",
+      "effects": [
+        {
+          "type": "join",
+          "template": "apprentice",
+          "person": {
+            "age": 9,
+            "talent": 1.35
+          }
+        }
+      ],
+      "result": "They have already found the bookshelf."
+    },
+    {
+      "label": "Find them a home in the village",
+      "effects": [
+        {
+          "type": "renown",
+          "amount": 4
+        }
+      ],
+      "result": "The miller takes them. They wave whenever you pass."
+    }
+  ]
+}

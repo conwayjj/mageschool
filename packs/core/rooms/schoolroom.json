@@ -1,0 +1,13 @@
+{
+  "name": "Schoolroom",
+  "size": [11, 8],
+  "cost": {
+    "coin": 280
+  },
+  "floor": "floor-wood",
+  "wall": "wall-plaster",
+  "upkeep": {
+    "coin": 1
+  },
+  "blurb": "Long enough for a row of desks and a lectern."
+}

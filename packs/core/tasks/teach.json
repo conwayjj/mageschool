@@ -1,0 +1,14 @@
+{
+  "name": "Teach",
+  "verb": "Teaching",
+  "icon": "task-teach",
+  "kind": "teach",
+  "at": "lectern",
+  "feeds": {
+    "wonder": 6,
+    "fun": 1
+  },
+  "otherwise": "study",
+  "group": "mind",
+  "scholars": true
+}

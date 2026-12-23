@@ -1,0 +1,19 @@
+{
+  "name": "Table",
+  "category": "Living",
+  "size": [2, 1],
+  "cost": {
+    "coin": 18
+  },
+  "sprite": "table",
+  "where": "inside",
+  "tags": [
+    "table"
+  ],
+  "seats": 4,
+  "use": [0, 1],
+  "provides": {
+    "fun": 4
+  },
+  "blurb": "Meals eaten at a table are better meals."
+}

@@ -1,0 +1,10 @@
+{
+  "name": "Retentive",
+  "mods": {
+    "forget": 0.55
+  },
+  "kinds": [
+    "scholar"
+  ],
+  "blurb": "Forgets half as fast."
+}

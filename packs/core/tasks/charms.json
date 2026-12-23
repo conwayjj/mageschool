@@ -1,0 +1,21 @@
+{
+  "name": "Make charms to sell",
+  "verb": "Making charms",
+  "icon": "task-charms",
+  "kind": "work",
+  "at": "charmbench",
+  "needsTopic": "warding",
+  "skill": {
+    "topic": "warding",
+    "min": 30
+  },
+  "uses": {
+    "reagents": 0.05
+  },
+  "without": 0.7,
+  "gives": {
+    "coin": 5.2
+  },
+  "renown": 0.02,
+  "group": "work"
+}

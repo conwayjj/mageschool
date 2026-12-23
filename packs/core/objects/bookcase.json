@@ -1,0 +1,26 @@
+{
+  "name": "Great bookcase",
+  "category": "Study",
+  "size": [2, 1],
+  "cost": {
+    "coin": 90
+  },
+  "sprite": "bookcase",
+  "where": "inside",
+  "tags": [
+    "shelf"
+  ],
+  "holds": 10,
+  "boosts": [
+    {
+      "task": "study",
+      "add": 0.18
+    },
+    {
+      "task": "research",
+      "add": 0.08
+    }
+  ],
+  "needsTopic": "pedagogy",
+  "blurb": "Holds ten books, and comes with a ladder."
+}

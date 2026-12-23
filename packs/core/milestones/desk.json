@@ -1,0 +1,18 @@
+{
+  "order": 2,
+  "name": "Somewhere to study",
+  "hint": "Build a desk in the hut.",
+  "when": {
+    "tags": {
+      "desk": 1
+    }
+  },
+  "effects": [
+    {
+      "type": "give",
+      "res": "coin",
+      "amount": 15
+    }
+  ],
+  "praise": "Studying at a desk is twice as fast."
+}

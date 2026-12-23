@@ -1,0 +1,11 @@
+{
+  "name": "Dreamy",
+  "mods": {
+    "research": 1.15,
+    "work": 0.8
+  },
+  "kinds": [
+    "scholar"
+  ],
+  "blurb": "Sees further, and burns the porridge."
+}

@@ -1,0 +1,30 @@
+{
+  "name": "Eat",
+  "verb": "Eating",
+  "icon": "task-eat",
+  "kind": "need",
+  "need": "food",
+  "at": "table",
+  "urgent": 14,
+  "below": 55,
+  "until": 57,
+  "hours": 0.5,
+  "serves": [
+    {
+      "res": "meals",
+      "gives": {
+        "food": 52,
+        "fun": 4
+      }
+    },
+    {
+      "res": "produce",
+      "gives": {
+        "food": 30,
+        "fun": -2
+      }
+    }
+  ],
+  "bare": {},
+  "hidden": true
+}

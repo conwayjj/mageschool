@@ -1,0 +1,16 @@
+{
+  "name": "Beehive",
+  "category": "Grounds",
+  "size": [1, 1],
+  "cost": {
+    "coin": 30
+  },
+  "sprite": "beehive",
+  "where": "outside",
+  "tags": [
+    "garden"
+  ],
+  "quality": -0.4,
+  "use": [0, 1],
+  "blurb": "Worked like a garden bed. Mind the residents."
+}

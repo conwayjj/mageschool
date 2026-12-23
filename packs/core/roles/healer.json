@@ -1,0 +1,19 @@
+{
+  "name": "Healer",
+  "order": 7,
+  "kinds": [
+    "scholar"
+  ],
+  "day": {
+    "morning": {
+      "task": "clinic"
+    },
+    "afternoon": {
+      "task": "clinic"
+    },
+    "evening": {
+      "task": "study"
+    }
+  },
+  "blurb": "Pays the bills."
+}

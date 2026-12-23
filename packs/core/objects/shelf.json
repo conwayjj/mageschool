@@ -1,0 +1,21 @@
+{
+  "name": "Bookshelf",
+  "category": "Study",
+  "size": [1, 1],
+  "cost": {
+    "coin": 26
+  },
+  "sprite": "shelf",
+  "where": "inside",
+  "tags": [
+    "shelf"
+  ],
+  "holds": 4,
+  "boosts": [
+    {
+      "task": "study",
+      "add": 0.12
+    }
+  ],
+  "blurb": "Holds four books. Reading beside the shelf is faster."
+}

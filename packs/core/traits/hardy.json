@@ -1,0 +1,12 @@
+{
+  "name": "Hardy",
+  "mods": {
+    "work": 1.1,
+    "drain.shelter": 0.6
+  },
+  "years": 5,
+  "not": [
+    "sickly"
+  ],
+  "blurb": "Likely to live a long life."
+}

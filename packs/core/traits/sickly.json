@@ -1,0 +1,15 @@
+{
+  "name": "Sickly",
+  "mods": {
+    "learn": 1.1,
+    "drain.rest": 1.1
+  },
+  "years": -8,
+  "not": [
+    "hardy"
+  ],
+  "kinds": [
+    "scholar"
+  ],
+  "blurb": "Works as if time were short. It is."
+}

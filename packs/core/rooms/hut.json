@@ -1,0 +1,11 @@
+{
+  "name": "Hut",
+  "size": [8, 7],
+  "cost": {
+    "coin": 90
+  },
+  "floor": "floor-earth",
+  "wall": "wall-timber",
+  "roof": "#8a5a3a",
+  "blurb": "One room, one door, one leak."
+}

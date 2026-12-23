@@ -1,0 +1,10 @@
+{
+  "name": "Lucid",
+  "mods": {
+    "write": 1.25
+  },
+  "kinds": [
+    "scholar"
+  ],
+  "blurb": "Writes quickly and well."
+}

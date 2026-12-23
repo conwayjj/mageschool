@@ -1,0 +1,11 @@
+{
+  "name": "Wonder",
+  "icon": "need-wonder",
+  "drain": 1.6,
+  "asleep": 0.2,
+  "weight": 1,
+  "kinds": [
+    "scholar"
+  ],
+  "note": "The hunger to understand. Study, teaching and research feed it."
+}

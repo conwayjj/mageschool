@@ -1,0 +1,19 @@
+{
+  "name": "Teacher",
+  "order": 5,
+  "kinds": [
+    "scholar"
+  ],
+  "day": {
+    "morning": {
+      "task": "teach"
+    },
+    "afternoon": {
+      "task": "teach"
+    },
+    "evening": {
+      "task": "write"
+    }
+  },
+  "blurb": "Teaches by day and writes by night."
+}

@@ -1,0 +1,15 @@
+{
+  "name": "Wander",
+  "verb": "Out walking",
+  "icon": "task-relax",
+  "kind": "need",
+  "need": "fun",
+  "urgent": -1,
+  "below": -1,
+  "until": 0,
+  "bare": {
+    "fun": 4
+  },
+  "wander": true,
+  "hidden": true
+}

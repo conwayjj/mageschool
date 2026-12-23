@@ -1,0 +1,32 @@
+{
+  "name": "The Undying Work",
+  "field": "spirit",
+  "tier": 5,
+  "depth": 220,
+  "research": 1100,
+  "requires": [
+    {
+      "topic": "longevity",
+      "level": 75
+    },
+    {
+      "topic": "chronomancy",
+      "level": 75
+    },
+    {
+      "topic": "soulcraft",
+      "level": 75
+    }
+  ],
+  "lab": "lab",
+  "renown": 300,
+  "wins": true,
+  "effects": [
+    {
+      "type": "lifespan",
+      "add": 60
+    }
+  ],
+  "ending": "The Undying Work is complete. Everyone who carried it here is named in the chronicle, and nobody at the school need ever again run out of time.",
+  "blurb": "Every master before you died within sight of it."
+}

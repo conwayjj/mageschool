@@ -1,0 +1,17 @@
+{
+  "name": "Porter",
+  "kind": "staff",
+  "talent": [0.8, 1.25],
+  "age": [16, 45],
+  "role": "forager",
+  "wage": 3,
+  "cost": {
+    "coin": 8
+  },
+  "when": {
+    "people": {
+      "min": 5
+    }
+  },
+  "blurb": "Willing hands for whatever needs doing."
+}

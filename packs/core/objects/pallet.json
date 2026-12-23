@@ -1,0 +1,18 @@
+{
+  "name": "Straw pallet",
+  "category": "Living",
+  "size": [1, 2],
+  "cost": {
+    "coin": 6
+  },
+  "sprite": "pallet",
+  "where": "inside",
+  "tags": [
+    "bed"
+  ],
+  "provides": {
+    "rest": 10,
+    "shelter": 7
+  },
+  "blurb": "Better than the floor. Only just."
+}

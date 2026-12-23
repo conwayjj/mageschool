@@ -1,0 +1,25 @@
+{
+  "name": "Scrying pool",
+  "category": "Magic",
+  "size": [2, 2],
+  "cost": {
+    "coin": 260,
+    "reagents": 14
+  },
+  "sprite": "scryingpool",
+  "where": "inside",
+  "glow": 46,
+  "tags": [
+    "instrument"
+  ],
+  "use": [0, 1],
+  "quality": 0.6,
+  "needsTopic": "scrying",
+  "boosts": [
+    {
+      "task": "research",
+      "add": 0.24
+    }
+  ],
+  "blurb": "Do not lean over it alone."
+}

@@ -1,0 +1,15 @@
+{
+  "name": "Rest and play",
+  "verb": "Enjoying themselves",
+  "icon": "task-relax",
+  "kind": "need",
+  "need": "fun",
+  "at": "leisure",
+  "urgent": 12,
+  "below": 25,
+  "until": 55,
+  "bare": {
+    "fun": 9
+  },
+  "wander": true
+}

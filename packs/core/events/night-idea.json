@@ -1,0 +1,23 @@
+{
+  "name": "An idea at night",
+  "text": "{name} woke before dawn, wrote three lines, and went back to sleep. In the morning the lines still made sense.",
+  "when": {
+    "hasGoal": true
+  },
+  "subject": {
+    "kind": "scholar",
+    "minAge": 16
+  },
+  "effects": [
+    {
+      "type": "insight",
+      "hours": 10
+    },
+    {
+      "type": "need",
+      "to": "subject",
+      "need": "wonder",
+      "amount": 30
+    }
+  ]
+}

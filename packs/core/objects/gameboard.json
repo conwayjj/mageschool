@@ -1,0 +1,19 @@
+{
+  "name": "Game board",
+  "category": "Living",
+  "size": [1, 1],
+  "cost": {
+    "coin": 16
+  },
+  "sprite": "gameboard",
+  "where": "inside",
+  "tags": [
+    "leisure"
+  ],
+  "seats": 2,
+  "use": [0, 1],
+  "provides": {
+    "fun": 11
+  },
+  "blurb": "The rules have been argued over for years."
+}

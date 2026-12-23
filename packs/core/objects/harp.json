@@ -1,0 +1,26 @@
+{
+  "name": "Harp",
+  "category": "Living",
+  "size": [1, 1],
+  "cost": {
+    "coin": 60
+  },
+  "sprite": "harp",
+  "where": "inside",
+  "tags": [
+    "leisure"
+  ],
+  "seats": 4,
+  "quality": 0.5,
+  "use": [0, 1],
+  "provides": {
+    "fun": 16
+  },
+  "boosts": [
+    {
+      "task": "eat",
+      "add": 0.2
+    }
+  ],
+  "blurb": "Slightly out of tune, and much loved."
+}

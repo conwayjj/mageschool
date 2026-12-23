@@ -1,0 +1,25 @@
+{
+  "name": "The Long Breath",
+  "field": "life",
+  "tier": 4,
+  "depth": 170,
+  "research": 520,
+  "requires": [
+    {
+      "topic": "restoration",
+      "level": 75
+    },
+    {
+      "topic": "transmutation",
+      "level": 60
+    }
+  ],
+  "lab": "lab",
+  "effects": [
+    {
+      "type": "lifespan",
+      "add": 10
+    }
+  ],
+  "blurb": "Another decade, for whoever can keep the art alive."
+}

@@ -1,0 +1,12 @@
+{
+  "name": "Flower bed",
+  "category": "Grounds",
+  "size": [1, 1],
+  "cost": {
+    "coin": 4
+  },
+  "sprite": "flowerbed",
+  "where": "outside",
+  "flat": true,
+  "blurb": "For no reason at all."
+}

@@ -1,0 +1,11 @@
+{
+  "name": "Obsessive",
+  "mods": {
+    "research": 1.25,
+    "drain.fun": 1.3
+  },
+  "kinds": [
+    "scholar"
+  ],
+  "blurb": "Brilliant at research, bad at evenings."
+}

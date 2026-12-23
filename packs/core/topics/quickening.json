@@ -1,0 +1,30 @@
+{
+  "name": "Quickening",
+  "field": "life",
+  "tier": 2,
+  "depth": 70,
+  "research": 100,
+  "requires": [
+    {
+      "topic": "herblore",
+      "level": 60
+    },
+    {
+      "topic": "kindling",
+      "level": 35
+    }
+  ],
+  "effects": [
+    {
+      "type": "yield",
+      "task": "farm",
+      "mult": 1.6
+    },
+    {
+      "type": "yield",
+      "task": "forage",
+      "mult": 1.2
+    }
+  ],
+  "blurb": "Speaking to seeds in the tongue they already know."
+}

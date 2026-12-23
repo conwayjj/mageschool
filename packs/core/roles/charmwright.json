@@ -1,0 +1,20 @@
+{
+  "name": "Charmwright",
+  "order": 8,
+  "kinds": [
+    "scholar"
+  ],
+  "needsTopic": "warding",
+  "day": {
+    "morning": {
+      "task": "charms"
+    },
+    "afternoon": {
+      "task": "charms"
+    },
+    "evening": {
+      "task": "study"
+    }
+  },
+  "blurb": "Sells small wards to farmers and sailors."
+}

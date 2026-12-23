@@ -1,0 +1,8 @@
+{
+  "name": "Meals",
+  "icon": "icon-meals",
+  "order": 2,
+  "buy": 3,
+  "sell": 1,
+  "note": "Cooked food. Fills people up and cheers them a little."
+}

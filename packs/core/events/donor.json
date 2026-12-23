@@ -1,0 +1,17 @@
+{
+  "name": "A patron",
+  "text": "A merchant whose hand was mended here years ago has sent a purse and a short letter.",
+  "when": {
+    "renown": {
+      "min": 30
+    }
+  },
+  "cooldownYears": 6,
+  "effects": [
+    {
+      "type": "give",
+      "res": "coin",
+      "amount": 90
+    }
+  ]
+}

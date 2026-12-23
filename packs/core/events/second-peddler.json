@@ -1,0 +1,38 @@
+{
+  "name": "A sealed crate",
+  "text": "A widow offers her husband’s library: one crate, unopened, no promises.",
+  "once": true,
+  "when": {
+    "year": {
+      "min": 12
+    },
+    "books": {
+      "min": 3
+    }
+  },
+  "choices": [
+    {
+      "label": "Pay 80 coin",
+      "cost": {
+        "coin": 80
+      },
+      "effects": [
+        {
+          "type": "book",
+          "title": "Tides, Moons and Moods",
+          "author": "E. Farrow"
+        },
+        {
+          "type": "give",
+          "res": "paper",
+          "amount": 15
+        }
+      ],
+      "result": "Mostly tide tables, and one remarkable book about moons."
+    },
+    {
+      "label": "Politely decline",
+      "result": "She finds another buyer."
+    }
+  ]
+}

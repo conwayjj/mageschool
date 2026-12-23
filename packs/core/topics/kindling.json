@@ -1,0 +1,21 @@
+{
+  "name": "Kindling",
+  "field": "elements",
+  "tier": 1,
+  "depth": 55,
+  "research": 45,
+  "requires": [
+    {
+      "topic": "letters",
+      "level": 40
+    }
+  ],
+  "effects": [
+    {
+      "type": "yield",
+      "task": "cook",
+      "mult": 1.25
+    }
+  ],
+  "blurb": "To ask a candle to light itself, and be answered."
+}

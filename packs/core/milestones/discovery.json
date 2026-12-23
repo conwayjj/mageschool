@@ -1,0 +1,22 @@
+{
+  "order": 4,
+  "name": "Push the boundary",
+  "hint": "Finish researching your first new magic.",
+  "when": {
+    "discoveries": {
+      "min": 1
+    }
+  },
+  "effects": [
+    {
+      "type": "renown",
+      "amount": 5
+    },
+    {
+      "type": "give",
+      "res": "coin",
+      "amount": 50
+    }
+  ],
+  "praise": "Nobody in the world knew this yesterday."
+}

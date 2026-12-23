@@ -1,0 +1,26 @@
+{
+  "name": "Rug",
+  "category": "Living",
+  "size": [2, 2],
+  "cost": {
+    "coin": 22
+  },
+  "sprite": "rug",
+  "where": "inside",
+  "flat": true,
+  "boosts": [
+    {
+      "task": "relax",
+      "add": 0.15
+    },
+    {
+      "task": "sleep",
+      "add": 0.06
+    },
+    {
+      "task": "study",
+      "add": 0.04
+    }
+  ],
+  "blurb": "Quieter footsteps."
+}

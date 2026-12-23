@@ -1,0 +1,19 @@
+{
+  "name": "Forager",
+  "order": 12,
+  "kinds": [
+    "staff"
+  ],
+  "day": {
+    "morning": {
+      "task": "forage"
+    },
+    "afternoon": {
+      "task": "forage"
+    },
+    "evening": {
+      "task": "relax"
+    }
+  },
+  "blurb": "Gathers herbs and wild food."
+}

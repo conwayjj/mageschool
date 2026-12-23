@@ -1,0 +1,19 @@
+{
+  "name": "Apprentice",
+  "order": 2,
+  "kinds": [
+    "scholar"
+  ],
+  "day": {
+    "morning": {
+      "task": "forage"
+    },
+    "afternoon": {
+      "task": "study"
+    },
+    "evening": {
+      "task": "study"
+    }
+  },
+  "blurb": "Gathers in the morning, then studies until bed."
+}

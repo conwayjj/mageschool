@@ -1,0 +1,19 @@
+{
+  "name": "Specimen cabinet",
+  "category": "Magic",
+  "size": [2, 1],
+  "cost": {
+    "coin": 85,
+    "reagents": 2
+  },
+  "sprite": "specimens",
+  "where": "inside",
+  "needsTopic": "alchemy",
+  "boosts": [
+    {
+      "task": "research",
+      "add": 0.14
+    }
+  ],
+  "blurb": "Every jar is labelled. Some are labelled \"no\"."
+}

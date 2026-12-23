@@ -1,0 +1,20 @@
+{
+  "order": 8,
+  "name": "The first stone",
+  "hint": "Carry on after the death of a member of the school.",
+  "when": {
+    "deaths": {
+      "min": 1
+    },
+    "scholars": {
+      "min": 1
+    }
+  },
+  "effects": [
+    {
+      "type": "renown",
+      "amount": 10
+    }
+  ],
+  "praise": "The Work goes on."
+}

@@ -1,0 +1,11 @@
+{
+  "name": "Make paper",
+  "verb": "Making paper",
+  "icon": "task-write",
+  "kind": "work",
+  "at": "vat",
+  "gives": {
+    "paper": 0.9
+  },
+  "group": "work"
+}

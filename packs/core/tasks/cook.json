@@ -1,0 +1,14 @@
+{
+  "name": "Cook",
+  "verb": "Cooking",
+  "icon": "task-cook",
+  "kind": "work",
+  "at": "stove",
+  "uses": {
+    "produce": 1.6
+  },
+  "gives": {
+    "meals": 2.1
+  },
+  "group": "work"
+}

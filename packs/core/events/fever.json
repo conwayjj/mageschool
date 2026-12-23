@@ -1,0 +1,49 @@
+{
+  "name": "Fever in the village",
+  "text": "Half the village is down with fever, and they are queueing at the gate.",
+  "when": {
+    "objects": {
+      "clinic": 1
+    }
+  },
+  "choices": [
+    {
+      "label": "Open the doors to everyone",
+      "effects": [
+        {
+          "type": "give",
+          "res": "herbs",
+          "amount": -10
+        },
+        {
+          "type": "renown",
+          "amount": 12
+        },
+        {
+          "type": "need",
+          "to": "all",
+          "need": "rest",
+          "amount": -30
+        },
+        {
+          "type": "buff",
+          "task": "clinic",
+          "mult": 1.6,
+          "days": 3,
+          "label": "Fever season"
+        }
+      ],
+      "result": "Nobody sleeps much. Nobody in the village forgets it."
+    },
+    {
+      "label": "Bar the gate",
+      "effects": [
+        {
+          "type": "renown",
+          "amount": -10
+        }
+      ],
+      "result": "The school stays well. The village remembers that too."
+    }
+  ]
+}

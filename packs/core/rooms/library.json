@@ -1,0 +1,14 @@
+{
+  "name": "Library",
+  "size": [12, 9],
+  "cost": {
+    "coin": 560
+  },
+  "floor": "floor-tile",
+  "wall": "wall-stone",
+  "upkeep": {
+    "coin": 2
+  },
+  "needsTopic": "pedagogy",
+  "blurb": "Where the dead go on teaching."
+}

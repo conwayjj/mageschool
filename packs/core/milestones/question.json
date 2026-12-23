@@ -1,0 +1,16 @@
+{
+  "order": 1,
+  "name": "Ask a question",
+  "hint": "Open Magic and choose something for the school to discover.",
+  "when": {
+    "hasGoal": true
+  },
+  "effects": [
+    {
+      "type": "give",
+      "res": "paper",
+      "amount": 6
+    }
+  ],
+  "praise": "A school is a question with a roof over it."
+}

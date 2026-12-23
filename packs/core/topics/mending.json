@@ -1,0 +1,21 @@
+{
+  "name": "Mending",
+  "field": "life",
+  "tier": 1,
+  "depth": 55,
+  "research": 70,
+  "requires": [
+    {
+      "topic": "herblore",
+      "level": 30
+    }
+  ],
+  "effects": [
+    {
+      "type": "yield",
+      "task": "clinic",
+      "mult": 1.1
+    }
+  ],
+  "blurb": "The first true spell of the school: a warmth in the palms that closes small wounds."
+}

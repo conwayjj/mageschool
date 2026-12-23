@@ -1,0 +1,15 @@
+{
+  "name": "Desk",
+  "category": "Study",
+  "size": [2, 1],
+  "cost": {
+    "coin": 20
+  },
+  "sprite": "desk",
+  "where": "inside",
+  "tags": [
+    "desk"
+  ],
+  "use": [0, 1],
+  "blurb": "Studying at a desk is twice as good as studying on the floor."
+}

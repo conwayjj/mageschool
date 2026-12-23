@@ -1,0 +1,22 @@
+{
+  "name": "Lectern",
+  "category": "Study",
+  "size": [1, 1],
+  "cost": {
+    "coin": 45
+  },
+  "sprite": "lectern",
+  "where": "inside",
+  "tags": [
+    "lectern"
+  ],
+  "use": [0, 1],
+  "students": 7,
+  "boosts": [
+    {
+      "task": "teach",
+      "add": 0.12
+    }
+  ],
+  "blurb": "One teacher can manage three pupils. From a lectern, ten."
+}

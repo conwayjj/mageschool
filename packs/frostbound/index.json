@@ -1,0 +1,19 @@
+{
+ "topics": [
+  "frostcraft.json"
+ ],
+ "objects": [
+  "bed.json",
+  "icebox.json"
+ ],
+ "traits": [
+  "frostborn.json"
+ ],
+ "events": [
+  "white-hart.json"
+ ],
+ "sprites": [
+  "bed.png",
+  "icebox.png"
+ ]
+}

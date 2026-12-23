@@ -1,0 +1,10 @@
+{
+  "name": "Frostcraft",
+  "field": "elements",
+  "tier": 2,
+  "depth": 75,
+  "research": 105,
+  "requires": [{ "topic": "kindling", "level": 50 }, { "topic": "herblore", "level": 45 }],
+  "effects": [{ "type": "yield", "task": "cook", "mult": 1.2 }],
+  "blurb": "Cold is not the absence of fire. It is a neighbour with opinions of its own."
+}

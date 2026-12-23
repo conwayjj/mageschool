@@ -1,0 +1,20 @@
+{
+  "name": "Long table",
+  "category": "Living",
+  "size": [4, 1],
+  "cost": {
+    "coin": 48
+  },
+  "sprite": "longtable",
+  "where": "inside",
+  "tags": [
+    "table"
+  ],
+  "seats": 10,
+  "quality": 0.3,
+  "use": [1, 1],
+  "provides": {
+    "fun": 7
+  },
+  "blurb": "Seats ten, and seven conversations."
+}

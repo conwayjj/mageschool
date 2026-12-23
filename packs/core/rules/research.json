@@ -1,0 +1,31 @@
+{
+  "research": {
+    "finderMastery": 65,
+    "helperMastery": 50,
+    "creditShare": 0.2,
+    "notesKept": 0.4,
+    "rediscovery": 0.5
+  },
+  "books": {
+    "masteryNeeded": 55,
+    "hours": 14,
+    "perDepth": 0.18,
+    "cost": {
+      "paper": 6
+    },
+    "base": 0.12,
+    "mastery": 0.38,
+    "revise": 0.3,
+    "perTier": 0.04,
+    "worthwhile": 0.05,
+    "titles": [
+      "On {topic}",
+      "The Principles of {topic}",
+      "{topic}, Plainly Told",
+      "A Primer of {topic}",
+      "Notes Toward {topic}",
+      "{topic} for the Patient Reader",
+      "The Whole Art of {topic}"
+    ]
+  }
+}

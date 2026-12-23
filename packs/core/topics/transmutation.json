@@ -1,0 +1,26 @@
+{
+  "name": "Transmutation",
+  "field": "matter",
+  "tier": 3,
+  "depth": 130,
+  "research": 300,
+  "requires": [
+    {
+      "topic": "alchemy",
+      "level": 75
+    },
+    {
+      "topic": "warding",
+      "level": 55
+    }
+  ],
+  "effects": [
+    {
+      "type": "yield",
+      "task": "brew",
+      "mult": 1.5
+    }
+  ],
+  "lab": "lab",
+  "blurb": "All matter is one matter, stubbornly pretending otherwise."
+}

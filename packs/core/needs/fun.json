@@ -1,0 +1,7 @@
+{
+  "name": "Enjoyment",
+  "icon": "need-fun",
+  "drain": 1.25,
+  "asleep": 0.2,
+  "weight": 0.9
+}

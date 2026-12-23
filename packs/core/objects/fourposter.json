@@ -1,0 +1,20 @@
+{
+  "name": "Curtained bed",
+  "category": "Living",
+  "size": [2, 2],
+  "cost": {
+    "coin": 95
+  },
+  "sprite": "fourposter",
+  "where": "inside",
+  "tags": [
+    "bed"
+  ],
+  "quality": 0.8,
+  "provides": {
+    "rest": 19,
+    "shelter": 16,
+    "fun": 1
+  },
+  "blurb": "For masters whose backs have opinions."
+}

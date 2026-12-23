@@ -1,0 +1,18 @@
+{
+  "order": 7,
+  "name": "The second art",
+  "hint": "Have someone reach 60 in The Art of Teaching.",
+  "when": {
+    "mastery": {
+      "topic": "pedagogy",
+      "level": 60
+    }
+  },
+  "effects": [
+    {
+      "type": "renown",
+      "amount": 8
+    }
+  ],
+  "praise": "Every student from now on starts a little further along."
+}

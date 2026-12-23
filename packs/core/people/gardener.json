@@ -1,0 +1,17 @@
+{
+  "name": "Gardener",
+  "kind": "staff",
+  "talent": [0.8, 1.25],
+  "age": [18, 50],
+  "role": "gardener",
+  "wage": 3,
+  "cost": {
+    "coin": 10
+  },
+  "when": {
+    "people": {
+      "min": 3
+    }
+  },
+  "blurb": "Knows what will grow, and where."
+}

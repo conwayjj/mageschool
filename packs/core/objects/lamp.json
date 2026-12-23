@@ -1,0 +1,26 @@
+{
+  "name": "Lamp",
+  "category": "Study",
+  "size": [1, 1],
+  "cost": {
+    "coin": 14
+  },
+  "sprite": "lamp",
+  "where": "inside",
+  "glow": 44,
+  "boosts": [
+    {
+      "task": "study",
+      "add": 0.1
+    },
+    {
+      "task": "write",
+      "add": 0.1
+    },
+    {
+      "task": "clinic",
+      "add": 0.06
+    }
+  ],
+  "blurb": "Good light for tired eyes."
+}

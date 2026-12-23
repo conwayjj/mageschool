@@ -1,0 +1,15 @@
+{
+  "name": "Study",
+  "verb": "Studying",
+  "icon": "task-study",
+  "kind": "study",
+  "at": "desk",
+  "without": 0.5,
+  "feeds": {
+    "wonder": 5,
+    "fun": -0.2
+  },
+  "group": "mind",
+  "picksTopic": true,
+  "scholars": true
+}

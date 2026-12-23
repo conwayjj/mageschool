@@ -1,0 +1,19 @@
+{
+  "name": "Founder",
+  "order": 1,
+  "kinds": [
+    "scholar"
+  ],
+  "day": {
+    "morning": {
+      "task": "clinic"
+    },
+    "afternoon": {
+      "task": "teach"
+    },
+    "evening": {
+      "task": "research"
+    }
+  },
+  "blurb": "Heals in the morning, teaches after noon, and wonders at night."
+}

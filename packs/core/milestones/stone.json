@@ -1,0 +1,12 @@
+{
+  "order": 11,
+  "name": "The Undying Work",
+  "hint": "Discover the last magic.",
+  "when": {
+    "found": [
+      "undying"
+    ]
+  },
+  "effects": [],
+  "praise": "All of them brought you here."
+}

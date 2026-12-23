@@ -1,0 +1,19 @@
+{
+  "name": "Prodigy",
+  "kind": "scholar",
+  "talent": [1.3, 1.55],
+  "age": [9, 12],
+  "role": "student",
+  "cost": {
+    "coin": 160
+  },
+  "knows": {
+    "letters": [20, 50]
+  },
+  "when": {
+    "renown": {
+      "min": 120
+    }
+  },
+  "blurb": "The kind of mind a school exists for."
+}

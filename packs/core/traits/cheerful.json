@@ -1,0 +1,10 @@
+{
+  "name": "Cheerful",
+  "mods": {
+    "drain.fun": 0.55
+  },
+  "not": [
+    "grim"
+  ],
+  "blurb": "Easily pleased."
+}

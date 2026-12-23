@@ -1,0 +1,8 @@
+{
+  "name": "Paper",
+  "icon": "icon-paper",
+  "order": 5,
+  "buy": 1.5,
+  "sell": 0.5,
+  "note": "Every book takes some."
+}

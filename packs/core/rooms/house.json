@@ -1,0 +1,13 @@
+{
+  "name": "House of residence",
+  "size": [13, 9],
+  "cost": {
+    "coin": 620
+  },
+  "floor": "floor-wood",
+  "wall": "wall-stone",
+  "upkeep": {
+    "coin": 3
+  },
+  "blurb": "Beds for a whole house of students, with space for a hearth."
+}

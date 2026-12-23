@@ -1,0 +1,12 @@
+{
+  "name": "Paving",
+  "category": "Grounds",
+  "size": [1, 1],
+  "cost": {
+    "coin": 1
+  },
+  "sprite": "paving",
+  "where": "outside",
+  "flat": true,
+  "blurb": "Keeps the robes clean."
+}

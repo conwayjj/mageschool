@@ -1,0 +1,36 @@
+{
+  "learning": {
+    "heldAt": 50,
+    "foundation": 0.6,
+    "margin": 6,
+    "practice": 0.25,
+    "practiceCap": 80,
+    "alone": 0.2,
+    "nearby": 0.55,
+    "teacher": [0.55, 0.95],
+    "book": [0.3, 0.95],
+    "farBook": 0.75,
+    "bookCap": [45, 60],
+    "second": 0.35,
+    "perBook": 0.03,
+    "libraryMax": 0.45,
+    "love": 1.2,
+    "loveJoy": 1.6
+  },
+  "teaching": {
+    "base": 0.7,
+    "classSize": 3,
+    "masteryNeeded": 20
+  },
+  "decay": {
+    "perDay": 0.45,
+    "graceDays": 3,
+    "floor": 0.3,
+    "byAge": [
+      [20, 0.8],
+      [45, 1],
+      [65, 1.5],
+      [85, 2.4]
+    ]
+  }
+}

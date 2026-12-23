@@ -1,0 +1,19 @@
+{
+  "name": "Cook",
+  "order": 10,
+  "kinds": [
+    "staff"
+  ],
+  "day": {
+    "morning": {
+      "task": "cook"
+    },
+    "afternoon": {
+      "task": "cook"
+    },
+    "evening": {
+      "task": "relax"
+    }
+  },
+  "blurb": "Turns produce into meals."
+}

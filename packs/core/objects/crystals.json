@@ -1,0 +1,24 @@
+{
+  "name": "Crystal array",
+  "category": "Magic",
+  "size": [1, 1],
+  "cost": {
+    "coin": 60,
+    "reagents": 4
+  },
+  "sprite": "crystals",
+  "where": "inside",
+  "glow": 30,
+  "needsTopic": "warding",
+  "boosts": [
+    {
+      "task": "research",
+      "add": 0.14
+    },
+    {
+      "task": "charms",
+      "add": 0.1
+    }
+  ],
+  "blurb": "Hums in the key of whatever is being thought about."
+}

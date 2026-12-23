@@ -1,0 +1,7 @@
+{
+  "name": "Food",
+  "icon": "need-food",
+  "drain": 3,
+  "asleep": 0.5,
+  "weight": 1.2
+}

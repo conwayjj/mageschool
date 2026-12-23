@@ -1,0 +1,46 @@
+{
+  "name": "The bishop’s inspector",
+  "text": "An inspector has come to ask what, precisely, is being taught here.",
+  "when": {
+    "renown": {
+      "min": 60
+    }
+  },
+  "cooldownYears": 10,
+  "choices": [
+    {
+      "label": "Show everything",
+      "gamble": {
+        "chance": 0.6,
+        "win": [
+          {
+            "type": "renown",
+            "amount": 15
+          }
+        ],
+        "lose": [
+          {
+            "type": "renown",
+            "amount": -15
+          },
+          {
+            "type": "buff",
+            "task": "clinic",
+            "mult": 0.7,
+            "days": 6,
+            "label": "Under suspicion"
+          }
+        ],
+        "winText": "The report calls the school \"alarming but sincere\".",
+        "loseText": "The report calls the school \"sincere but alarming\"."
+      }
+    },
+    {
+      "label": "Make a donation of 60 coin",
+      "cost": {
+        "coin": 60
+      },
+      "result": "Nothing of concern was found."
+    }
+  ]
+}

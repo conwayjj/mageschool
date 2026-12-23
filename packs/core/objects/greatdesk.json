@@ -1,0 +1,30 @@
+{
+  "name": "Scholar's desk",
+  "category": "Study",
+  "size": [2, 1],
+  "cost": {
+    "coin": 70
+  },
+  "sprite": "greatdesk",
+  "where": "inside",
+  "tags": [
+    "desk"
+  ],
+  "quality": 0.5,
+  "use": [0, 1],
+  "boosts": [
+    {
+      "task": "study",
+      "add": 0.12
+    },
+    {
+      "task": "write",
+      "add": 0.2
+    },
+    {
+      "task": "research",
+      "add": 0.1
+    }
+  ],
+  "blurb": "Drawers for everything, including lunch."
+}

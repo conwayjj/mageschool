@@ -1,0 +1,19 @@
+{
+  "name": "Author",
+  "order": 6,
+  "kinds": [
+    "scholar"
+  ],
+  "day": {
+    "morning": {
+      "task": "write"
+    },
+    "afternoon": {
+      "task": "write"
+    },
+    "evening": {
+      "task": "relax"
+    }
+  },
+  "blurb": "Sets down what would otherwise be lost."
+}

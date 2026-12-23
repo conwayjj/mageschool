@@ -1,0 +1,12 @@
+{
+  "name": "Icebox",
+  "category": "Living",
+  "size": [1, 1],
+  "cost": { "coin": 55 },
+  "needsTopic": "frostcraft",
+  "sprite": "icebox",
+  "where": "inside",
+  "glow": 22,
+  "boosts": [{ "task": "cook", "add": 0.35 }, { "task": "brew", "add": 0.1 }],
+  "blurb": "Keeps milk for a month and grudges for longer."
+}

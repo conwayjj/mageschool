@@ -1,0 +1,11 @@
+{
+  "name": "Grim",
+  "mods": {
+    "drain.fun": 1.35,
+    "work": 1.12
+  },
+  "not": [
+    "cheerful"
+  ],
+  "blurb": "Hard to please, hard to stop."
+}

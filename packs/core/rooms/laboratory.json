@@ -1,0 +1,14 @@
+{
+  "name": "Laboratory",
+  "size": [10, 8],
+  "cost": {
+    "coin": 420
+  },
+  "floor": "floor-stone",
+  "wall": "wall-stone",
+  "upkeep": {
+    "coin": 2
+  },
+  "needsTopic": "alchemy",
+  "blurb": "Built of stone, for reasons the builders were not told."
+}

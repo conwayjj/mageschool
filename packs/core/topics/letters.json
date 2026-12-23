@@ -1,0 +1,10 @@
+{
+  "name": "Letters",
+  "field": "lore",
+  "tier": 1,
+  "depth": 30,
+  "research": 40,
+  "requires": [],
+  "common": true,
+  "blurb": "Reading, writing, and the habit of setting things down in order."
+}

@@ -1,0 +1,30 @@
+{
+  "name": "Conjuration",
+  "field": "spirit",
+  "tier": 3,
+  "depth": 120,
+  "research": 270,
+  "requires": [
+    {
+      "topic": "warding",
+      "level": 70
+    },
+    {
+      "topic": "quickening",
+      "level": 50
+    }
+  ],
+  "effects": [
+    {
+      "type": "yield",
+      "task": "cook",
+      "mult": 1.5
+    },
+    {
+      "type": "yield",
+      "task": "farm",
+      "mult": 1.4
+    }
+  ],
+  "blurb": "Calling small helpful things out of nowhere, and sending them back again."
+}

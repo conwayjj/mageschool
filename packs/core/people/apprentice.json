@@ -1,0 +1,12 @@
+{
+  "name": "Apprentice",
+  "kind": "scholar",
+  "talent": [0.8, 1.25],
+  "age": [11, 16],
+  "role": "apprentice",
+  "cost": {
+    "coin": 15
+  },
+  "perYear": 2,
+  "blurb": "Young, untaught, and at the age when learning comes easiest."
+}

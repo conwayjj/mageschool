@@ -1,0 +1,12 @@
+{
+  "name": "Tend the garden",
+  "verb": "Gardening",
+  "icon": "task-farm",
+  "kind": "work",
+  "at": "garden",
+  "gives": {
+    "produce": 1.5,
+    "herbs": 0.12
+  },
+  "group": "work"
+}

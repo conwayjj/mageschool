@@ -1,0 +1,24 @@
+{
+  "name": "Orrery",
+  "category": "Magic",
+  "size": [2, 2],
+  "cost": {
+    "coin": 220,
+    "reagents": 8
+  },
+  "sprite": "orrery",
+  "where": "inside",
+  "tags": [
+    "instrument"
+  ],
+  "use": [0, 1],
+  "quality": 0.3,
+  "needsTopic": "weather",
+  "boosts": [
+    {
+      "task": "research",
+      "add": 0.18
+    }
+  ],
+  "blurb": "The heavens, in brass. Needed for the study of sight, soul and time."
+}

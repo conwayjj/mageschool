@@ -1,0 +1,19 @@
+{
+  "name": "Papermaker",
+  "order": 13,
+  "kinds": [
+    "staff"
+  ],
+  "day": {
+    "morning": {
+      "task": "papermaking"
+    },
+    "afternoon": {
+      "task": "papermaking"
+    },
+    "evening": {
+      "task": "relax"
+    }
+  },
+  "blurb": "Keeps the authors supplied."
+}

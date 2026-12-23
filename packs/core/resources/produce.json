@@ -1,0 +1,8 @@
+{
+  "name": "Produce",
+  "icon": "icon-produce",
+  "order": 3,
+  "buy": 1.2,
+  "sell": 0.6,
+  "note": "Raw food. People will eat it, but a cook makes it go further."
+}

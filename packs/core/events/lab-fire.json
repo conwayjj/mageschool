@@ -1,0 +1,44 @@
+{
+  "name": "Fire in the laboratory",
+  "text": "{name} left a burner lit.",
+  "when": {
+    "found": [
+      "alchemy"
+    ],
+    "objects": {
+      "alembic": 1
+    }
+  },
+  "subject": {
+    "kind": "scholar"
+  },
+  "choices": [
+    {
+      "label": "Save the notes",
+      "effects": [
+        {
+          "type": "give",
+          "res": "reagents",
+          "amount": -4
+        },
+        {
+          "type": "need",
+          "to": "subject",
+          "need": "fun",
+          "amount": -20
+        }
+      ],
+      "result": "The shelves of glass are gone. The notes are only singed."
+    },
+    {
+      "label": "Save the reagents",
+      "effects": [
+        {
+          "type": "insight",
+          "hours": -30
+        }
+      ],
+      "result": "The glass is safe. A season of notes is ash."
+    }
+  ]
+}

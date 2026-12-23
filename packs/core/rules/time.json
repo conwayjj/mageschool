@@ -1,0 +1,27 @@
+{
+  "time": {
+    "seasons": [
+      {
+        "id": "spring",
+        "name": "Spring"
+      },
+      {
+        "id": "summer",
+        "name": "Summer"
+      },
+      {
+        "id": "autumn",
+        "name": "Autumn"
+      },
+      {
+        "id": "winter",
+        "name": "Winter"
+      }
+    ],
+    "slots": {
+      "morning": [6, 12],
+      "afternoon": [12, 18],
+      "evening": [18, 22]
+    }
+  }
+}

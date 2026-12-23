@@ -1,0 +1,26 @@
+{
+  "name": "Chronomancy",
+  "field": "elements",
+  "tier": 4,
+  "depth": 180,
+  "research": 540,
+  "requires": [
+    {
+      "topic": "transmutation",
+      "level": 65
+    },
+    {
+      "topic": "scrying",
+      "level": 75
+    }
+  ],
+  "lab": "instrument",
+  "effects": [
+    {
+      "type": "yield",
+      "task": "research",
+      "mult": 1.25
+    }
+  ],
+  "blurb": "Time is a wind. Some people learn to lean on it."
+}

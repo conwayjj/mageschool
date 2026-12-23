@@ -1,0 +1,19 @@
+{
+  "name": "Distil reagents",
+  "verb": "Distilling",
+  "icon": "task-brew",
+  "kind": "work",
+  "at": "still",
+  "needsTopic": "alchemy",
+  "skill": {
+    "topic": "alchemy",
+    "min": 25
+  },
+  "uses": {
+    "herbs": 0.5
+  },
+  "gives": {
+    "reagents": 0.42
+  },
+  "group": "work"
+}

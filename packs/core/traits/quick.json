@@ -1,0 +1,11 @@
+{
+  "name": "Quick",
+  "mods": {
+    "learn": 1.2,
+    "forget": 1.15
+  },
+  "kinds": [
+    "scholar"
+  ],
+  "blurb": "Learns fast, forgets a little faster."
+}

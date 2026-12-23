@@ -1,0 +1,8 @@
+{
+  "name": "Reagents",
+  "icon": "icon-reagents",
+  "order": 6,
+  "buy": 12,
+  "sell": 5,
+  "note": "Rare matter for charms and advanced equipment."
+}

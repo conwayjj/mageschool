@@ -1,0 +1,12 @@
+{
+  "name": "Archive chest",
+  "category": "Study",
+  "size": [1, 1],
+  "cost": {
+    "coin": 75
+  },
+  "sprite": "archive",
+  "where": "inside",
+  "keepsNotes": 0.35,
+  "blurb": "Keeps more of a researcher's notes when they die."
+}

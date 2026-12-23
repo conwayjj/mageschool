@@ -1,0 +1,19 @@
+{
+  "name": "Student",
+  "order": 3,
+  "kinds": [
+    "scholar"
+  ],
+  "day": {
+    "morning": {
+      "task": "study"
+    },
+    "afternoon": {
+      "task": "study"
+    },
+    "evening": {
+      "task": "relax"
+    }
+  },
+  "blurb": "Studies all day and has the evening free."
+}

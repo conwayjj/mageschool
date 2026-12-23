@@ -1,0 +1,44 @@
+{
+  "name": "Lantern festival",
+  "text": "The village is hanging lanterns, and has asked whether the wizards would like to come.",
+  "when": {
+    "season": [
+      "summer",
+      "autumn"
+    ]
+  },
+  "cooldownYears": 4,
+  "choices": [
+    {
+      "label": "Everyone goes, with a gift of 15 coin",
+      "cost": {
+        "coin": 15
+      },
+      "effects": [
+        {
+          "type": "need",
+          "to": "all",
+          "need": "fun",
+          "amount": 45
+        },
+        {
+          "type": "renown",
+          "amount": 3
+        }
+      ],
+      "result": "Someone teaches the baker to juggle light. It is a good night."
+    },
+    {
+      "label": "There is work to do",
+      "effects": [
+        {
+          "type": "need",
+          "to": "all",
+          "need": "fun",
+          "amount": -10
+        }
+      ],
+      "result": "You can hear the music from the desks."
+    }
+  ]
+}

@@ -1,0 +1,10 @@
+{
+  "name": "Cottage",
+  "size": [8, 8],
+  "cost": {
+    "coin": 150
+  },
+  "floor": "floor-wood",
+  "wall": "wall-timber",
+  "blurb": "A proper wooden floor. Room for beds, or a small clinic."
+}

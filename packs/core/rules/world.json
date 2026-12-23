@@ -1,0 +1,19 @@
+{
+  "money": "coin",
+  "refund": 0.6,
+  "map": {
+    "width": 48,
+    "height": 34,
+    "gate": [23, 32],
+    "graveyard": {
+      "x": 39,
+      "y": 24,
+      "columns": 4,
+      "rows": 4
+    }
+  },
+  "events": {
+    "perDay": 0.13,
+    "quietDays": 6
+  }
+}

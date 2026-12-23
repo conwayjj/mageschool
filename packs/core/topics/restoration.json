@@ -1,0 +1,30 @@
+{
+  "name": "Restoration",
+  "field": "life",
+  "tier": 3,
+  "depth": 125,
+  "research": 280,
+  "requires": [
+    {
+      "topic": "mending",
+      "level": 75
+    },
+    {
+      "topic": "alchemy",
+      "level": 60
+    }
+  ],
+  "effects": [
+    {
+      "type": "lifespan",
+      "add": 5
+    },
+    {
+      "type": "yield",
+      "task": "clinic",
+      "mult": 1.5
+    }
+  ],
+  "lab": "lab",
+  "blurb": "Mending made deep enough to reach the bone and the years."
+}

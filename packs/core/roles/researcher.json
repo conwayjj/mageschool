@@ -1,0 +1,19 @@
+{
+  "name": "Researcher",
+  "order": 4,
+  "kinds": [
+    "scholar"
+  ],
+  "day": {
+    "morning": {
+      "task": "research"
+    },
+    "afternoon": {
+      "task": "research"
+    },
+    "evening": {
+      "task": "relax"
+    }
+  },
+  "blurb": "Pushes at the great question, or studies toward it."
+}

@@ -1,0 +1,35 @@
+{
+  "name": "A quarrel",
+  "text": "Two of your people have stopped speaking over a borrowed cup.",
+  "when": {
+    "people": {
+      "min": 5
+    }
+  },
+  "choices": [
+    {
+      "label": "Sit them down together",
+      "effects": [
+        {
+          "type": "need",
+          "to": "all",
+          "need": "fun",
+          "amount": 8
+        }
+      ],
+      "result": "It was never about the cup."
+    },
+    {
+      "label": "Let it pass",
+      "effects": [
+        {
+          "type": "need",
+          "to": "all",
+          "need": "fun",
+          "amount": -15
+        }
+      ],
+      "result": "Meals are quiet for a while."
+    }
+  ]
+}

@@ -1,0 +1,26 @@
+{
+  "name": "Far Sight",
+  "field": "spirit",
+  "tier": 3,
+  "depth": 115,
+  "research": 260,
+  "requires": [
+    {
+      "topic": "warding",
+      "level": 60
+    },
+    {
+      "topic": "weather",
+      "level": 55
+    }
+  ],
+  "effects": [
+    {
+      "type": "yield",
+      "task": "research",
+      "mult": 1.12
+    }
+  ],
+  "lab": "instrument",
+  "blurb": "Looking in still water until something looks back."
+}

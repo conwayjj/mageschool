@@ -1,0 +1,11 @@
+{
+  "name": "The white hart",
+  "text": "A white hart is standing in the snow outside the gate, watching {name} through the window.",
+  "when": { "season": "winter", "year": { "min": 2 } },
+  "cooldownYears": 6,
+  "subject": { "kind": "scholar" },
+  "choices": [
+    { "label": "Go out to it", "effects": [{ "type": "need", "to": "subject", "need": "wonder", "amount": 60 }, { "type": "insight", "hours": 12 }], "result": "{name} came back cold to the bone, and very quiet, and began to write." },
+    { "label": "Leave out some hay", "cost": { "produce": 3 }, "effects": [{ "type": "renown", "amount": 4 }], "result": "The hay is gone in the morning. So are the footprints." }
+  ]
+}

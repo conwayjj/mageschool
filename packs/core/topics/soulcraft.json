@@ -1,0 +1,26 @@
+{
+  "name": "Soulcraft",
+  "field": "spirit",
+  "tier": 4,
+  "depth": 170,
+  "research": 480,
+  "requires": [
+    {
+      "topic": "scrying",
+      "level": 70
+    },
+    {
+      "topic": "conjuration",
+      "level": 65
+    }
+  ],
+  "lab": "instrument",
+  "effects": [
+    {
+      "type": "yield",
+      "task": "study",
+      "mult": 1.15
+    }
+  ],
+  "blurb": "What is it, exactly, that dies?"
+}

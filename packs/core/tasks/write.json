@@ -1,0 +1,18 @@
+{
+  "name": "Write a book",
+  "verb": "Writing",
+  "icon": "task-write",
+  "kind": "write",
+  "at": "desk",
+  "skill": {
+    "topic": "letters",
+    "min": 40
+  },
+  "feeds": {
+    "wonder": 5
+  },
+  "otherwise": "study",
+  "group": "mind",
+  "picksTopic": true,
+  "scholars": true
+}

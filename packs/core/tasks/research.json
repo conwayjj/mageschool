@@ -1,0 +1,14 @@
+{
+  "name": "Research",
+  "verb": "Researching",
+  "icon": "task-research",
+  "kind": "research",
+  "at": "desk",
+  "feeds": {
+    "wonder": 9,
+    "fun": -0.2
+  },
+  "otherwise": "study",
+  "group": "mind",
+  "scholars": true
+}

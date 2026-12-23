@@ -1,0 +1,17 @@
+{
+  "name": "Sleep",
+  "verb": "Sleeping",
+  "icon": "task-sleep",
+  "kind": "need",
+  "need": "rest",
+  "at": "bed",
+  "urgent": 10,
+  "below": 0,
+  "until": 97,
+  "asleep": true,
+  "bare": {
+    "rest": 7,
+    "shelter": 1
+  },
+  "hidden": true
+}

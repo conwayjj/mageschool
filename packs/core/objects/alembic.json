@@ -1,0 +1,24 @@
+{
+  "name": "Alembic",
+  "category": "Magic",
+  "size": [2, 1],
+  "cost": {
+    "coin": 110
+  },
+  "sprite": "alembic",
+  "where": "inside",
+  "glow": 26,
+  "tags": [
+    "lab",
+    "still"
+  ],
+  "use": [0, 1],
+  "needsTopic": "alchemy",
+  "boosts": [
+    {
+      "task": "research",
+      "add": 0.1
+    }
+  ],
+  "blurb": "Distils reagents, and serves as a laboratory bench."
+}

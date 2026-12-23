@@ -1,0 +1,19 @@
+{
+  "name": "Bed",
+  "category": "Living",
+  "size": [1, 2],
+  "cost": {
+    "coin": 28
+  },
+  "sprite": "bed",
+  "where": "inside",
+  "tags": [
+    "bed"
+  ],
+  "quality": 0.4,
+  "provides": {
+    "rest": 14,
+    "shelter": 11
+  },
+  "blurb": "A mattress, a blanket, and some dignity."
+}

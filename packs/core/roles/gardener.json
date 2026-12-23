@@ -1,0 +1,19 @@
+{
+  "name": "Gardener",
+  "order": 11,
+  "kinds": [
+    "staff"
+  ],
+  "day": {
+    "morning": {
+      "task": "farm"
+    },
+    "afternoon": {
+      "task": "farm"
+    },
+    "evening": {
+      "task": "relax"
+    }
+  },
+  "blurb": "Grows produce."
+}

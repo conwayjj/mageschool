@@ -1,0 +1,27 @@
+{
+  "name": "Hard frost",
+  "text": "Frost has killed half of what was growing, and some of what was stored.",
+  "when": {
+    "season": "winter",
+    "resources": {
+      "produce": {
+        "min": 12
+      }
+    }
+  },
+  "effects": [
+    {
+      "type": "give",
+      "res": "produce",
+      "amount": -8
+    },
+    {
+      "type": "buff",
+      "task": "farm",
+      "mult": 0.6,
+      "days": 3,
+      "label": "Frozen ground"
+    }
+  ],
+  "tone": "warn"
+}

@@ -1,0 +1,11 @@
+{
+  "name": "Patient",
+  "mods": {
+    "teach": 1.25,
+    "learn": 0.95
+  },
+  "kinds": [
+    "scholar"
+  ],
+  "blurb": "A natural teacher."
+}

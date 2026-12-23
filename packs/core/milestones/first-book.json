@@ -1,0 +1,18 @@
+{
+  "order": 3,
+  "name": "Write it down",
+  "hint": "Build a bookshelf, then have someone who has mastered a topic write a book.",
+  "when": {
+    "books": {
+      "min": 1
+    }
+  },
+  "effects": [
+    {
+      "type": "give",
+      "res": "coin",
+      "amount": 30
+    }
+  ],
+  "praise": "Now it can outlive its author."
+}

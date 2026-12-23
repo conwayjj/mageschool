@@ -1,0 +1,95 @@
+{
+  "name": "The hut on the hill",
+  "opening": "A wizard, an apprentice, and one leaking roof. Nobody has ever studied magic properly before.",
+  "startHour": 6,
+  "resources": {
+    "coin": 60,
+    "meals": 6,
+    "produce": 16,
+    "herbs": 8,
+    "paper": 6
+  },
+  "known": [
+    "letters",
+    "herblore",
+    "mending"
+  ],
+  "orders": {
+    "produce": 8
+  },
+  "rooms": [
+    {
+      "type": "hut",
+      "at": [19, 13]
+    }
+  ],
+  "objects": [
+    {
+      "type": "pallet",
+      "at": [20, 14]
+    },
+    {
+      "type": "pallet",
+      "at": [22, 14]
+    },
+    {
+      "type": "clinic",
+      "at": [24, 16]
+    },
+    {
+      "type": "hearth",
+      "at": [23, 14]
+    },
+    {
+      "type": "garden",
+      "at": [28, 15]
+    }
+  ],
+  "people": [
+    {
+      "template": "founder",
+      "name": "Maren Ashdown",
+      "age": 28,
+      "talent": 1.1,
+      "traits": [
+        "patient"
+      ],
+      "loves": [
+        "life"
+      ],
+      "lifespan": 70,
+      "knows": {
+        "letters": 82,
+        "herblore": 66,
+        "mending": 62
+      },
+      "look": {
+        "robe": "#7a4fb0",
+        "skin": "#e0a878",
+        "hair": "#8a2f22"
+      },
+      "at": [22, 17]
+    },
+    {
+      "template": "apprentice",
+      "name": "Tobias Wren",
+      "age": 14,
+      "talent": 1.15,
+      "traits": [
+        "quick"
+      ],
+      "loves": [
+        "elements"
+      ],
+      "knows": {
+        "letters": 18
+      },
+      "look": {
+        "robe": "#3f8f63",
+        "skin": "#f3c9a2",
+        "hair": "#3a2a22"
+      },
+      "at": [21, 17]
+    }
+  ]
+}

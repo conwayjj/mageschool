@@ -1,0 +1,12 @@
+{
+  "name": "mageschool",
+  "version": "0.1.0",
+  "type": "module",
+  "private": true,
+  "scripts": {
+    "start": "node tools/serve.mjs",
+    "index": "node tools/build-index.mjs",
+    "test": "node --test tests/",
+    "bundle": "node tools/bundle.mjs"
+  }
+}

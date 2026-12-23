@@ -1,0 +1,15 @@
+{
+  "name": "Forage",
+  "verb": "Foraging",
+  "icon": "task-forage",
+  "kind": "work",
+  "wander": true,
+  "gives": {
+    "herbs": 0.5,
+    "produce": 0.55
+  },
+  "feeds": {
+    "fun": 1.5
+  },
+  "group": "work"
+}

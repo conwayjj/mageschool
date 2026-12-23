@@ -1,0 +1,42 @@
+{
+  "name": "The book peddler",
+  "text": "A peddler unrolls a blanket of battered books. One is worth having: a history of the stars, by nobody anyone has heard of.",
+  "cooldownYears": 9,
+  "when": {
+    "books": {
+      "min": 1
+    },
+    "year": {
+      "min": 3
+    }
+  },
+  "choices": [
+    {
+      "label": "Buy it for 40 coin",
+      "cost": {
+        "coin": 40
+      },
+      "effects": [
+        {
+          "type": "book",
+          "title": "A History of the Stars",
+          "author": "an unknown hand"
+        }
+      ],
+      "result": "It goes on the shelf. Different books make every reader faster."
+    },
+    {
+      "label": "Trade gossip instead",
+      "effects": [
+        {
+          "type": "need",
+          "to": "all",
+          "need": "fun",
+          "amount": 12
+        }
+      ],
+      "result": "The gossip is excellent."
+    }
+  ],
+  "once": true
+}

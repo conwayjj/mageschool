@@ -1,0 +1,17 @@
+{
+  "name": "Herblore",
+  "field": "life",
+  "tier": 1,
+  "depth": 40,
+  "research": 50,
+  "requires": [],
+  "common": true,
+  "effects": [
+    {
+      "type": "yield",
+      "task": "forage",
+      "mult": 1.25
+    }
+  ],
+  "blurb": "Which leaves soothe, which wake, and which should be left alone."
+}

@@ -1,0 +1,15 @@
+{
+  "name": "Garden bed",
+  "category": "Grounds",
+  "size": [2, 2],
+  "cost": {
+    "coin": 22
+  },
+  "sprite": "garden",
+  "where": "outside",
+  "tags": [
+    "garden"
+  ],
+  "use": [0, 1],
+  "blurb": "Grows produce, and the odd useful weed."
+}

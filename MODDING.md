@@ -1,0 +1,78 @@
+# Modding MageSchool
+
+Everything in the game is a file in a pack, and a pack is a folder in `packs/`. The base game is the pack `packs/core`. A mod is another folder beside it. `packs/frostbound` is a small working example to copy.
+
+    packs/mymod/
+      pack.json                 name, version, description
+      topics/frostcraft.json    one file per thing, in a folder named for its kind
+      objects/icebox.json
+      sprites/icebox.png        a sprite is a plain PNG
+
+1. Make the folder and add `pack.json`.
+2. Add files. The file name is the thing's id, so `objects/icebox.json` is `icebox`.
+3. Run `npm start` and reload the page. Tick the pack when you found a new school.
+4. If something is wrong, `npm run index` names the file and the mistake.
+
+## Add, change, replace, remove
+
+Packs load after the base game, and later packs win.
+
+- **Add**: use a new file name.
+- **Change part of something**: use the same file name, with `"patch": true` and only the fields that differ.
+- **Replace**: use the same file name, without `patch`.
+- **Remove**: `{ "remove": true }`
+- **Restyle**: put a PNG with the same name in your `sprites/`. No JSON needed.
+
+## Sprites
+
+One tile is 16 by 16 pixels. An object two tiles wide is 32 pixels wide. It can be taller than its footprint: sprites stand on the bottom edge and rise from there. People are layers (`person-robe`, `person-skin`, `person-hair`, `person-line`, `person-beard`), each a sheet of 3 columns (step, stand, step) by 3 rows (front, back, side) of 16 by 24. Draw robe, skin and hair in greys, because the game tints them.
+
+## Kinds of content
+
+Open any file in `packs/core` for a full example.
+
+### topics: the magic
+| Field | Meaning |
+| --- | --- |
+| `field` | `life`, `lore`, `elements`, `matter`, `spirit`, or a new word. People are drawn to fields. |
+| `tier` | Column in the Magic panel. |
+| `depth` | Study hours to learn it at ordinary speed. About 40 a year. |
+| `research` | Research hours to discover it. |
+| `requires` | `[{ "topic": "kindling", "level": 50 }]`: what one person must know, all at once. |
+| `lab` | Tag of the object needed to research it. Leave out for an ordinary desk. |
+| `common` | `true` if anyone can learn it with no teacher or book. |
+| `effects` | `yield` (`task`, `mult`) helps everyone while someone alive has mastered it. `skill` (`task`, `add`) helps only the person who knows it. `lifespan` (`add` years). |
+| `wins`, `ending` | Marks the last magic, and what to say when it falls. |
+
+### objects
+`size` in tiles, `cost`, `where` (`inside`, `outside`, `any`), `category` (build menu tab), `sprite`, `blurb`, `needsTopic`, and:
+- `tags`: what it can be used as. Tasks look for tags: `bed`, `table`, `stove`, `desk`, `lectern`, `clinic`, `garden`, `still`, `lab`, `instrument`, `leisure`, or your own.
+- `seats`: how many people can use it at once. `use`: where they stand, as `[dx, dy]` from its top left tile.
+- `provides`: needs filled each hour, such as `{ "rest": 14 }`.
+- `boosts`: `[{ "task": "study", "add": 0.1 }]` helps everyone doing that task in the same room. Two different things add up, two of the same do not.
+- `holds` (books), `students` (extra pupils), `keepsNotes` (share of a dead researcher's work saved), `quality` (how strongly people prefer it), `glow` (light radius in pixels), `flat` (can be walked on), `upkeep`.
+
+### rooms
+`size` including walls, `cost`, `upkeep`, `needsTopic`, `floor` and `wall` sprite names. A wall also needs a `<wall>-cap` sprite.
+
+### tasks
+`kind` picks the behaviour: `need`, `work`, `study`, `teach`, `research` or `write`. `at` is the tag of the object it needs. Work tasks have `gives` and `uses` (amounts per hour), `skill` (`topic`, `min`), and `without` (output share when supplies run out; leave out to stop work instead). `feeds` fills needs while working.
+
+### events
+`text` can use `{name}` for the person picked by `subject`. Use `effects` for something that simply happens, or `choices`, each with a `label`, optional `cost`, `effects`, `result`, or a `gamble` (`chance`, `win`, `lose`, `winText`, `loseText`). `weight`, `cooldownYears` and `once` control how often it comes up.
+
+**Conditions** for `when`, used by events, milestones and people: `year`, `renown`, `people`, `scholars`, `staff`, `books`, `deaths`, `rooms`, `discoveries` (each `{ "min": 1, "max": 9 }`), `resources`, `objects`, `tags`, `found`, `notFound`, `hasGoal`, `mastery`, `season`, `flag`, `notFlag`.
+
+**Effects**: `give` (`res`, `amount`), `renown`, `need` (`to`: `all`, `scholars` or `subject`), `learn`, `years`, `buff` (`task`, `mult`, `days`), `insight` (`hours`), `book`, `join`, `leave`, `flag`.
+
+Both lists live in `engine/effects.js`. A new entry there is one line, and every pack can then use it.
+
+### The rest
+- `resources`: name, icon, buy and sell price.
+- `needs`: how fast each drains, and who has it.
+- `roles`: ready-made timetables.
+- `traits`: multipliers in `mods`: `learn`, `teach`, `research`, `write`, `work`, `forget`, `drain.<need>`; and `years` of life.
+- `people`: who turns up at the gate, at what age, for what cost and wage, and `when`.
+- `milestones`: the hints in the corner, and their rewards.
+- `scenarios`: the starting place, people and stores.
+- `rules`: every balance number, including the age curves, names and seasons. All files here merge into one, so a mod can change a single number: put it in a file with a new name, such as `rules/mymod.json`.

@@ -1,0 +1,8 @@
+{
+  "name": "Hearty eater",
+  "mods": {
+    "drain.food": 1.35,
+    "work": 1.08
+  },
+  "blurb": "Eats for one and a half."
+}

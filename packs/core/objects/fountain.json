@@ -1,0 +1,21 @@
+{
+  "name": "Fountain",
+  "category": "Grounds",
+  "size": [2, 2],
+  "cost": {
+    "coin": 130
+  },
+  "sprite": "fountain",
+  "where": "outside",
+  "tags": [
+    "leisure"
+  ],
+  "seats": 8,
+  "quality": 0.6,
+  "use": [0, 1],
+  "provides": {
+    "fun": 18,
+    "wonder": 3
+  },
+  "blurb": "Everyone claims to have had their best idea here."
+}

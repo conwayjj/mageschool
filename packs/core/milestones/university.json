@@ -1,0 +1,22 @@
+{
+  "order": 10,
+  "name": "A university",
+  "hint": "House fifteen people.",
+  "when": {
+    "people": {
+      "min": 15
+    }
+  },
+  "effects": [
+    {
+      "type": "renown",
+      "amount": 25
+    },
+    {
+      "type": "give",
+      "res": "coin",
+      "amount": 250
+    }
+  ],
+  "praise": "Someone has started calling it that, and it has stuck."
+}

@@ -1,0 +1,18 @@
+{
+  "order": 6,
+  "name": "Five at the table",
+  "hint": "Grow the school to five people.",
+  "when": {
+    "people": {
+      "min": 5
+    }
+  },
+  "effects": [
+    {
+      "type": "give",
+      "res": "coin",
+      "amount": 60
+    }
+  ],
+  "praise": "You will need a cook."
+}

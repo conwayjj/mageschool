@@ -1,0 +1,25 @@
+{
+  "name": "Redaction",
+  "field": "lore",
+  "tier": 3,
+  "depth": 110,
+  "research": 240,
+  "requires": [
+    {
+      "topic": "pedagogy",
+      "level": 65
+    },
+    {
+      "topic": "letters",
+      "level": 85
+    }
+  ],
+  "effects": [
+    {
+      "type": "skill",
+      "task": "write",
+      "add": 0.38
+    }
+  ],
+  "blurb": "The art of the clear book. What cost a master ten years, a student may have in one."
+}

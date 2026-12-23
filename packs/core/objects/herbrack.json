@@ -1,0 +1,21 @@
+{
+  "name": "Drying rack",
+  "category": "Work",
+  "size": [2, 1],
+  "cost": {
+    "coin": 24
+  },
+  "sprite": "herbrack",
+  "where": "inside",
+  "boosts": [
+    {
+      "task": "clinic",
+      "add": 0.18
+    },
+    {
+      "task": "brew",
+      "add": 0.18
+    }
+  ],
+  "blurb": "Herbs close to hand help the clinic and the still."
+}

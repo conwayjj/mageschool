@@ -1,0 +1,17 @@
+{
+  "name": "Cook",
+  "kind": "staff",
+  "talent": [0.8, 1.25],
+  "age": [22, 50],
+  "role": "cook",
+  "wage": 4,
+  "cost": {
+    "coin": 10
+  },
+  "when": {
+    "people": {
+      "min": 3
+    }
+  },
+  "blurb": "Feeds everyone, so nobody else has to."
+}

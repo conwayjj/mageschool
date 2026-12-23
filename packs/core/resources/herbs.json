@@ -1,0 +1,8 @@
+{
+  "name": "Herbs",
+  "icon": "icon-herbs",
+  "order": 4,
+  "buy": 2,
+  "sell": 1,
+  "note": "Used up by the clinic and the alembic."
+}

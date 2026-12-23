@@ -1,0 +1,95 @@
+import { CONDITIONS, EFFECTS } from './effects.js';
+
+// Loads content packs. The engine knows the KINDS of content below and nothing
+// about any particular bed, spell or event: those all live in packs/.
+export const KINDS = ['rules', 'resources', 'needs', 'topics', 'objects', 'rooms', 'tasks',
+  'roles', 'traits', 'events', 'milestones', 'scenarios', 'people'];
+
+const clone = o => JSON.parse(JSON.stringify(o));
+
+function merge(base, over) {
+  for (const [k, v] of Object.entries(over)) {
+    if (v && typeof v === 'object' && !Array.isArray(v) && base[k] && typeof base[k] === 'object' && !Array.isArray(base[k])) merge(base[k], v);
+    else base[k] = v;
+  }
+  return base;
+}
+
+/**
+ * @param read  async path => parsed JSON (fetch in the browser, fs in tests)
+ * @param packIds  packs in load order. Later packs win.
+ */
+export async function loadContent(read, packIds, root = 'packs') {
+  const c = { packs: [], sprites: {}, problems: [] };
+  for (const k of KINDS) c[k] = {};
+  for (const packId of packIds) {
+    const [info, index] = await Promise.all([read(`${root}/${packId}/pack.json`), read(`${root}/${packId}/index.json`)]);
+    c.packs.push({ ...info, id: packId });
+    for (const f of index.sprites || []) c.sprites[f.replace(/\.png$/, '')] = `${root}/${packId}/sprites/${f}`;
+    const jobs = [];
+    for (const kind of KINDS) for (const f of index[kind] || [])
+      jobs.push(read(`${root}/${packId}/${kind}/${f}`).then(data => ({ kind, f, data }),
+        e => { c.problems.push(`${packId}/${kind}/${f}: ${e.message}`); return null; }));
+    for (const j of await Promise.all(jobs)) {
+      if (!j) continue;
+      const id = j.data.id || j.f.replace(/\.json$/, '');
+      if (j.data.remove) { delete c[j.kind][id]; continue; }
+      const file = `${packId}/${j.kind}/${j.f}`;
+      if (j.data.patch) {
+        if (!c[j.kind][id]) { c.problems.push(`${file}: patches "${id}", which no earlier pack defines`); continue; }
+        const d = clone(j.data); delete d.patch;
+        merge(c[j.kind][id], d);
+      } else c[j.kind][id] = { ...clone(j.data), id, file };
+    }
+  }
+  c.rule = {};
+  for (const r of Object.values(c.rules)) merge(c.rule, clone(r));
+  delete c.rule.id; delete c.rule.file;
+  c.problems.push(...validate(c));
+  return c;
+}
+
+/** Cross-checks every reference so a typo in a mod is reported by file name. */
+export function validate(c) {
+  const out = [];
+  const need = (file, kind, id) => { if (id != null && !c[kind][id]) out.push(`${file}: unknown ${kind.replace(/s$/, '')} "${id}"`); };
+  const sprite = (file, s) => { if (s && !c.sprites[s]) out.push(`${file}: missing sprite "${s}.png"`); };
+  const bag = (file, b) => { for (const r of Object.keys(b || {})) need(file, 'resources', r); };
+  const tags = new Set(Object.values(c.objects).flatMap(o => o.tags || []));
+  const tag = (file, t) => { if (t && !tags.has(t)) out.push(`${file}: no object has the tag "${t}"`); };
+  const conditions = (file, when) => { for (const k of Object.keys(when || {})) if (!CONDITIONS[k]) out.push(`${file}: unknown condition "${k}" (choose from ${Object.keys(CONDITIONS).join(', ')})`); };
+  for (const p of Object.values(c.people)) { need(p.file, 'roles', p.role); bag(p.file, p.cost); conditions(p.file, p.when); for (const t of Object.keys(p.knows || {})) need(p.file, 'topics', t); }
+  for (const t of Object.values(c.topics)) {
+    for (const r of t.requires || []) need(t.file, 'topics', r.topic);
+    tag(t.file, t.lab);
+    if (!(t.depth > 0)) out.push(`${t.file}: "depth" must be a number of study hours above 0`);
+  }
+  for (const o of [...Object.values(c.objects), ...Object.values(c.rooms)]) {
+    bag(o.file, o.cost); bag(o.file, o.upkeep); need(o.file, 'topics', o.needsTopic); sprite(o.file, o.sprite);
+    if (!(o.size?.length === 2)) out.push(`${o.file}: "size" must be [width, height] in tiles`);
+    for (const n of Object.keys(o.provides || {})) need(o.file, 'needs', n);
+    for (const b of o.boosts || []) need(o.file, 'tasks', b.task);
+  }
+  for (const t of Object.values(c.tasks)) {
+    bag(t.file, t.gives); bag(t.file, t.uses); need(t.file, 'topics', t.skill?.topic); need(t.file, 'needs', t.need);
+    tag(t.file, t.at); sprite(t.file, t.icon);
+  }
+  for (const r of Object.values(c.roles)) for (const s of Object.values(r.day)) need(r.file, 'tasks', s.task);
+  for (const r of [...Object.values(c.resources), ...Object.values(c.needs)]) sprite(r.file, r.icon);
+  for (const e of [...Object.values(c.events), ...Object.values(c.milestones)]) {
+    const effects = [...(e.effects || []), ...(e.choices || []).flatMap(x => [...(x.effects || []), ...(x.gamble?.win || []), ...(x.gamble?.lose || [])])];
+    for (const f of effects) {
+      need(e.file, 'resources', f.res); need(e.file, 'topics', f.topic); need(e.file, 'tasks', f.task); need(e.file, 'needs', f.need); need(e.file, 'people', f.template);
+      if (!EFFECTS[f.type]) out.push(`${e.file}: unknown effect "${f.type}" (choose from ${Object.keys(EFFECTS).join(', ')})`);
+    }
+    for (const x of e.choices || []) bag(e.file, x.cost);
+    conditions(e.file, e.when);
+  }
+  for (const s of Object.values(c.scenarios)) {
+    for (const o of s.objects) need(s.file, 'objects', o.type);
+    for (const o of s.rooms) need(s.file, 'rooms', o.type);
+    for (const t of s.known) need(s.file, 'topics', t);
+    bag(s.file, s.resources); need(s.file, 'topics', s.goal);
+  }
+  return out;
+}

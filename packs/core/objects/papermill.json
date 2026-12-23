@@ -1,0 +1,15 @@
+{
+  "name": "Paper vat",
+  "category": "Work",
+  "size": [2, 1],
+  "cost": {
+    "coin": 55
+  },
+  "sprite": "papermill",
+  "where": "inside",
+  "tags": [
+    "vat"
+  ],
+  "use": [0, 1],
+  "blurb": "Rags in, paper out."
+}

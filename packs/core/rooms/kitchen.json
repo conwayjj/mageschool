@@ -1,0 +1,13 @@
+{
+  "name": "Refectory",
+  "size": [10, 8],
+  "cost": {
+    "coin": 240
+  },
+  "floor": "floor-stone",
+  "wall": "wall-plaster",
+  "upkeep": {
+    "coin": 1
+  },
+  "blurb": "Stone floors, a hearth and long tables."
+}

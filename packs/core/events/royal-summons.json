@@ -1,0 +1,87 @@
+{
+  "name": "A royal summons",
+  "text": "A man of war stands at the door in the rain. The king’s child is dying, and the palace has heard there is a healer here. He wants your best mind at court for a season. {name} would have to go.",
+  "weight": 2,
+  "cooldownYears": 14,
+  "when": {
+    "year": {
+      "min": 6
+    },
+    "scholars": {
+      "min": 3
+    },
+    "found": [
+      "mending"
+    ]
+  },
+  "subject": {
+    "kind": "scholar",
+    "minAge": 20
+  },
+  "choices": [
+    {
+      "label": "Send them",
+      "gamble": {
+        "chance": 0.55,
+        "win": [
+          {
+            "type": "give",
+            "res": "coin",
+            "amount": 260
+          },
+          {
+            "type": "renown",
+            "amount": 30
+          },
+          {
+            "type": "need",
+            "to": "subject",
+            "need": "rest",
+            "amount": -50
+          }
+        ],
+        "lose": [
+          {
+            "type": "give",
+            "res": "coin",
+            "amount": 40
+          },
+          {
+            "type": "renown",
+            "amount": -5
+          },
+          {
+            "type": "need",
+            "to": "subject",
+            "need": "wonder",
+            "amount": -60
+          },
+          {
+            "type": "need",
+            "to": "subject",
+            "need": "fun",
+            "amount": -60
+          }
+        ],
+        "winText": "The child lives. {name} comes home exhausted, with a chest of coin.",
+        "loseText": "The child died. {name} comes home and will not speak of it."
+      }
+    },
+    {
+      "label": "Refuse. The Work cannot spare a season",
+      "effects": [
+        {
+          "type": "renown",
+          "amount": -8
+        },
+        {
+          "type": "need",
+          "to": "scholars",
+          "need": "wonder",
+          "amount": 15
+        }
+      ],
+      "result": "\"Teach the king why,\" you say, \"as I was taught.\" The man of war leaves without a word."
+    }
+  ]
+}

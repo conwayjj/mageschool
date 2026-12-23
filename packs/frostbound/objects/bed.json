@@ -1,0 +1,6 @@
+{
+  "patch": true,
+  "name": "Fur-lined bed",
+  "provides": { "rest": 16, "shelter": 14 },
+  "blurb": "Patched by the Frostbound pack: warmer, and in a different colour."
+}

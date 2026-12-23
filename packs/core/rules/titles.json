@@ -1,0 +1,19 @@
+{
+  "titles": [
+    {
+      "name": "Archmage",
+      "masteries": 10,
+      "minAge": 45
+    },
+    {
+      "name": "Master",
+      "masteries": 6,
+      "minAge": 32
+    },
+    {
+      "name": "Scholar",
+      "masteries": 3,
+      "minAge": 19
+    }
+  ]
+}

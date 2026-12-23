@@ -1,0 +1,18 @@
+{
+  "order": 5,
+  "name": "A second roof",
+  "hint": "Put up another building.",
+  "when": {
+    "rooms": {
+      "min": 2
+    }
+  },
+  "effects": [
+    {
+      "type": "give",
+      "res": "produce",
+      "amount": 15
+    }
+  ],
+  "praise": "It is starting to look like somewhere."
+}

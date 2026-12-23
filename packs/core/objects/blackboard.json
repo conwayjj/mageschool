@@ -1,0 +1,25 @@
+{
+  "name": "Blackboard",
+  "category": "Study",
+  "size": [2, 1],
+  "cost": {
+    "coin": 40
+  },
+  "sprite": "blackboard",
+  "where": "inside",
+  "boosts": [
+    {
+      "task": "study",
+      "add": 0.08
+    },
+    {
+      "task": "teach",
+      "add": 0.2
+    },
+    {
+      "task": "research",
+      "add": 0.08
+    }
+  ],
+  "blurb": "Mistakes made here can be wiped away."
+}
