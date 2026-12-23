@@ -1,8 +1,14 @@
 {
   "name": "Porter",
   "kind": "staff",
-  "talent": [0.8, 1.25],
-  "age": [16, 45],
+  "talent": [
+    0.8,
+    1.25
+  ],
+  "age": [
+    16,
+    45
+  ],
   "role": "forager",
   "wage": 3,
   "cost": {
@@ -13,5 +19,11 @@
       "min": 5
     }
   },
-  "blurb": "Willing hands for whatever needs doing."
+  "blurb": "Willing hands for whatever needs doing.",
+  "knows": {
+    "herblore": [
+      2,
+      20
+    ]
+  }
 }

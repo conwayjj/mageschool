@@ -1,8 +1,14 @@
 {
   "name": "Cook",
   "kind": "staff",
-  "talent": [0.8, 1.25],
-  "age": [22, 50],
+  "talent": [
+    0.8,
+    1.25
+  ],
+  "age": [
+    22,
+    50
+  ],
   "role": "cook",
   "wage": 4,
   "cost": {
@@ -13,5 +19,15 @@
       "min": 3
     }
   },
-  "blurb": "Feeds everyone, so nobody else has to."
+  "blurb": "Feeds everyone, so nobody else has to.",
+  "knows": {
+    "herblore": [
+      2,
+      14
+    ],
+    "kindling": [
+      0,
+      14
+    ]
+  }
 }

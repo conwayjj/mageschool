@@ -7,5 +7,15 @@
   "gives": {
     "paper": 0.9
   },
-  "group": "work"
+  "group": "work",
+  "helps": [
+    {
+      "topic": "letters",
+      "add": 0.4
+    },
+    {
+      "topic": "alchemy",
+      "add": 0.4
+    }
+  ]
 }

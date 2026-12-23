@@ -15,5 +15,15 @@
   "gives": {
     "reagents": 0.42
   },
-  "group": "work"
+  "group": "work",
+  "helps": [
+    {
+      "topic": "herblore",
+      "add": 0.3
+    },
+    {
+      "topic": "transmutation",
+      "add": 0.4
+    }
+  ]
 }

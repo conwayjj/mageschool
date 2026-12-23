@@ -93,6 +93,7 @@ export function validate(c) {
     bag(t.file, t.gives); bag(t.file, t.uses); need(t.file, 'topics', t.skill?.topic); need(t.file, 'needs', t.need);
     tag(t.file, t.at); sprite(t.file, t.icon);
   }
+  for (const t of Object.values(c.tasks)) for (const h of t.helps || []) need(t.file, 'topics', h.topic);
   for (const r of Object.values(c.roles)) for (const s of Object.values(r.day)) need(r.file, 'tasks', s.task);
   for (const r of [...Object.values(c.resources), ...Object.values(c.needs)]) sprite(r.file, r.icon);
   for (const e of [...Object.values(c.events), ...Object.values(c.milestones)]) {

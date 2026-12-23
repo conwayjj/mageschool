@@ -30,7 +30,7 @@ const teachersIn = (w, room, not) => w.s.people.filter(t => t !== not && t.act?.
 const lessonsFor = (w, p, room) => w.s.people.some(t => t !== p && t.act && w.c.tasks[t.act.task].kind === 'teach' && (t.act.at ? roomOf(w, t) : t.act.room) === room && Object.keys(t.know).some(k => w.know(t, k) > w.know(p, k) + 2 && w.canLearn(p, k)));
 
 export function teachSkill(w, p) {
-  return curve(w.c.rule.curves.teach, w.age(p)) * (w.c.rule.teaching.base + w.skillBonus(p, 'teach')) * w.trait(p, 'teach') * w.surroundings(roomOf(w, p), 'teach').mult;
+  return teachRate(w, p).rate;
 }
 
 /** How fast someone learns here and now, with the reasons, so the player can see them. */
@@ -100,10 +100,54 @@ export function researchRate(w, p, topic, obj) {
   return { rate: parts.reduce((a, x) => a * x.mult, 1), parts };
 }
 
+/** What somebody brings to a job wherever they do it: knowledge, talent, temperament and age. */
+export function jobSkill(w, p, task) {
+  const parts = [], f = (label, mult, detail) => { parts.push({ label, mult, detail }); };
+  const level = t => w.rankName(w.know(p, t)).toLowerCase(), name = t => w.c.topics[t].name;
+  if (task.skill) f(name(task.skill.topic), 0.6 + 1.1 * w.know(p, task.skill.topic) / 100, level(task.skill.topic));
+  for (const h of task.helps || []) if (w.found(h.topic)) {
+    const k = w.know(p, h.topic); f(k >= 1 ? name(h.topic) : `${name(h.topic)} would help`, 1 + h.add * k / 100, k >= 1 ? level(h.topic) : '');
+  }
+  const own = (p.kind === 'staff' ? p.talent : 1) * w.trait(p, 'work');
+  if (Math.abs(own - 1) > 0.005) f('Talent', own, p.traits.filter(t => w.c.traits[t]?.mods?.work).map(t => w.c.traits[t].name).join(', '));
+  f('Age', curve(w.c.rule.curves.work, w.age(p)), `${Math.floor(w.age(p))} years old`);
+  return { rate: parts.reduce((a, x) => a * x.mult, 1), parts };
+}
+/** How fast somebody works here and now, with the reasons. */
 export function workRate(w, p, task) {
-  let m = w.surroundings(w.object(p.act?.obj) ? w.ground.roomAt(w.object(p.act.obj).x, w.object(p.act.obj).y) : -1, task.id, w.object(p.act?.obj)).mult;
-  if (task.skill) m *= 0.6 + 1.1 * w.know(p, task.skill.topic) / 100;
-  return m * w.spirit(p) * w.trait(p, 'work') * w.schoolMult('yield', task.id) * (p.kind === 'staff' ? p.talent : 1) * curve(w.c.rule.curves.work, w.age(p));
+  const { parts } = jobSkill(w, p, task), f = (label, mult, detail) => { parts.push({ label, mult, detail }); };
+  const o = w.object(p.act?.obj), s = w.surroundings(o ? w.ground.roomAt(o.x, o.y) : -1, task.id, o);
+  if (s.mult !== 1) f('Surroundings', s.mult, s.parts.map(x => x.label).join(', '));
+  f('Spirits', w.spirit(p));
+  const m = w.schoolMult('yield', task.id); if (m !== 1) f('Magic at work in the school', m);
+  return { rate: parts.reduce((a, x) => a * x.mult, 1), parts };
+}
+/** What a job makes and uses in an hour at a given rate. */
+export function hourly(w, task, rate) {
+  const short = Object.entries(task.uses || {}).filter(([r]) => w.s.res[r] < 0.05).map(([r]) => r), slow = short.length ? task.without ?? 0 : 1, by = (bag, m) => Object.fromEntries(Object.entries(bag || {}).map(([r, n]) => [r, n * m * pace(w).work]));
+  return { gives: by(task.gives, rate * slow), uses: short.length ? {} : by(task.uses, task.usesScale ? rate : 1), short, slow };
+}
+
+/** How well a lesson is taught, with the reasons. */
+export function teachRate(w, p) {
+  const parts = [], f = (label, mult, detail) => { parts.push({ label, mult, detail }); }, base = w.c.rule.teaching.base, art = w.skillBonus(p, 'teach');
+  f('Age and experience', curve(w.c.rule.curves.teach, w.age(p)), `${Math.floor(w.age(p))} years old`);
+  const from = Object.values(w.c.topics).filter(t => w.found(t.id) && t.effects?.some(e => e.type === 'skill' && e.task === 'teach'));
+  f(from.map(t => w.know(p, t.id) >= 1 ? `${t.name} (${w.rankName(w.know(p, t.id)).toLowerCase()})` : `${t.name} would help`).join(', ') || 'Untrained as a teacher', base + art);
+  const t = w.trait(p, 'teach'); if (t !== 1) f('Temperament', t, p.traits.filter(x => w.c.traits[x]?.mods?.teach).map(x => w.c.traits[x].name).join(', '));
+  const s = w.surroundings(roomOf(w, p), 'teach'); if (s.mult !== 1) f('Surroundings', s.mult, s.parts.map(x => x.label).join(', '));
+  return { rate: parts.reduce((a, x) => a * x.mult, 1), parts };
+}
+export const pupilsOf = (w, p) => w.s.people.filter(q => q !== p && q.act?.at && q.act.topic && w.c.tasks[q.act.task].kind === 'study' && roomOf(w, q) === roomOf(w, p) && w.know(p, q.act.topic) > w.know(q, q.act.topic));
+
+/** How fast somebody writes, with the reasons. How good the book is depends on what they know: see bookQuality. */
+export function writeRate(w, p) {
+  const parts = [], f = (label, mult, detail) => { parts.push({ label, mult, detail }); }, o = w.object(p.act?.obj);
+  const t = w.trait(p, 'write'); if (t !== 1) f('Temperament', t, p.traits.filter(x => w.c.traits[x]?.mods?.write).map(x => w.c.traits[x].name).join(', '));
+  const s = w.surroundings(o ? w.ground.roomAt(o.x, o.y) : -1, 'write', o); if (s.mult !== 1) f('Surroundings', s.mult, s.parts.map(x => x.label).join(', '));
+  f('Spirits', w.spirit(p));
+  const m = w.schoolMult('yield', 'write'); if (m !== 1) f('Magic at work in the school', m);
+  return { rate: parts.reduce((a, x) => a * x.mult, 1), parts };
 }
 
 /** How good a book this person would write, given what is already on the shelf to improve on. */
@@ -158,7 +202,7 @@ export const BEHAVIOURS = {
       return place(w, p, task);
     },
     run(w, p, task, dt) {
-      let m = workRate(w, p, task); const did = dt * pace(w).work;
+      let m = workRate(w, p, task).rate; const did = dt * pace(w).work;
       const uses = Object.entries(task.uses || {});
       const short = uses.some(([r, n]) => w.s.res[r] < n * did);
       if (short) { if (task.without === undefined) { p.act.left = 0; return; } m *= task.without; }
@@ -166,6 +210,8 @@ export const BEHAVIOURS = {
       for (const [r, n] of Object.entries(task.gives || {})) w.s.res[r] = Math.max(0, w.s.res[r] + n * m * did);
       if (task.renown) w.s.renown += task.renown * m * did;
       if (task.skill) { const t = task.skill.topic, L = w.c.rule.learning; w.touch(p, t); if (w.know(p, t) < L.practiceCap) w.learn(p, t, L.practice * dt * pace(w).learn); }
+      // Work also teaches a little of whatever makes it easier, though never enough to make a scholar.
+      for (const { topic: t } of task.helps || []) { const L = w.c.rule.learning; if (w.know(p, t) >= 1) w.touch(p, t); if (w.know(p, t) < L.jobCap && w.canLearn(p, t)) w.learn(p, t, L.practice * dt * pace(w).learn / task.helps.length); }
       for (const [n, v] of Object.entries(task.feeds || {})) if (n in p.needs) p.needs[n] = clamp(p.needs[n] + v * dt, 0, 100);
     },
   },
@@ -254,8 +300,7 @@ export const BEHAVIOURS = {
     },
     run(w, p, task, dt) {
       const d = p.draft; if (!d) { p.act.left = 0; return; }
-      const o = w.object(p.act.obj);
-      d.done += dt * pace(w).work * w.spirit(p) * w.trait(p, 'write') * w.surroundings(o ? w.ground.roomAt(o.x, o.y) : -1, 'write', o).mult * w.schoolMult('yield', 'write');
+      d.done += dt * pace(w).work * writeRate(w, p).rate;
       w.touch(p, d.topic);
       for (const [n, v] of Object.entries(task.feeds || {})) if (n in p.needs) p.needs[n] = clamp(p.needs[n] + v * dt, 0, 100);
       if (d.done < d.hours) return;

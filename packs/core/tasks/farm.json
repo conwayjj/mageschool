@@ -8,5 +8,19 @@
     "produce": 1.5,
     "herbs": 0.12
   },
-  "group": "work"
+  "group": "work",
+  "helps": [
+    {
+      "topic": "herblore",
+      "add": 0.8
+    },
+    {
+      "topic": "weather",
+      "add": 0.4
+    },
+    {
+      "topic": "quickening",
+      "add": 0.4
+    }
+  ]
 }

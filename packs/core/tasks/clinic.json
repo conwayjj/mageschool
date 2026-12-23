@@ -19,5 +19,15 @@
   "feeds": {
     "fun": -0.5
   },
-  "group": "work"
+  "group": "work",
+  "helps": [
+    {
+      "topic": "herblore",
+      "add": 0.3
+    },
+    {
+      "topic": "restoration",
+      "add": 0.4
+    }
+  ]
 }

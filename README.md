@@ -29,6 +29,7 @@ To change or add content, read [MODDING.md](MODDING.md).
 - Learning is fastest around age 12 to 18, research peaks near 38, and teaching keeps improving until 60. The curves are in `packs/core/rules/life.json`.
 - Study speed multiplies age, source (alone, book, someone to ask, teacher), desk, surroundings, library size, talent and spirits. The person panel shows every factor.
 - Knowledge has five levels: basic, intermediate, advanced, master and transcendent. Each takes more training than the last. Basic Mending takes a year or two and is enough to run the clinic. Mastering it takes decades, or an excellent school.
+- Every job goes better with the right knowledge: Mending at the clinic, Herblore in the garden, Kindling in the kitchen. Working teaches a little of it too. The person panel shows the breakdown.
 - Books and teachers have a ceiling: a muddled book cannot take anyone far, and a teacher cannot take a student past their own level.
 - To research a topic, one person must hold all its foundations at the required level at the same time. Unused knowledge fades.
 - A discovery belongs to whoever made it. If they die before teaching or writing it down, it is lost, and must be researched again at half cost.

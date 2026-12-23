@@ -17,5 +17,15 @@
     "coin": 5.2
   },
   "renown": 0.02,
-  "group": "work"
+  "group": "work",
+  "helps": [
+    {
+      "topic": "kindling",
+      "add": 0.3
+    },
+    {
+      "topic": "conjuration",
+      "add": 0.4
+    }
+  ]
 }

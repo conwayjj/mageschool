@@ -63,7 +63,7 @@ test('each level takes more training than the last', async () => {
 test('basic mending is enough to run the clinic, and a master heals far more', async () => {
   const { w, pupil } = await pair(), clinic = w.c.tasks.clinic, begin = () => BEHAVIOURS.work.begin(w, pupil, clinic).why;
   pupil.know.mending = 19; assert.match(begin(), /basic Mending/); pupil.know.mending = 20; assert.equal(begin(), undefined);
-  const basic = workRate(w, pupil, clinic); pupil.know.mending = 80; assert.ok(workRate(w, pupil, clinic) > basic * 1.7);
+  const basic = workRate(w, pupil, clinic).rate; pupil.know.mending = 80; assert.ok(workRate(w, pupil, clinic).rate > basic * 1.7);
 });
 test('nobody reaches mastery in the hut, however long they study', async () => {
   const { w, pupil } = await pair(); w.s.res.coin = 500; w.build('objects', 'desk', 20, 17); for (const k of ['morning', 'afternoon']) pupil.slots[k] = { task: 'study', topic: 'mending' };
@@ -135,4 +135,12 @@ test('the whole school sleeps through the night, and a night worker sleeps by da
   const p = w.scholars()[0]; w.setSlot(p, 'night', { task: 'study' }); w.setSlot(p, 'morning', { task: 'sleep' }); let studied = 0, slept = 0;
   for (let i = 0; i < 24 * 4 * 10; i++) { w.s.pending = []; step(.1); if (p.act?.at && w.slot === 'night' && p.act.task === 'study') studied++; if (p.act?.at && w.slot === 'morning' && p.act.task === 'sleep') slept++; }
   assert.ok(studied > 150 && slept > 100, `${studied} ${slept}`);
+});
+test('knowledge that suits a job makes it go faster, and the job teaches a little of it', async () => {
+  const { w, master, pupil } = await pair(); w.discover('kindling', master); const rate = t => workRate(w, pupil, w.c.tasks[t]).rate;
+  for (const [task, topic] of [['cook', 'kindling'], ['farm', 'herblore'], ['forage', 'herblore'], ['papermaking', 'letters'], ['clinic', 'herblore']]) { pupil.know = {}; const before = rate(task); pupil.know[topic] = 60; assert.ok(rate(task) > before * 1.1, task); }
+  const { parts, rate: total } = workRate(w, pupil, w.c.tasks.cook); assert.ok(Math.abs(parts.reduce((a, x) => a * x.mult, 1) - total) < 1e-9);
+  assert.ok(!workRate(w, pupil, w.c.tasks.farm).parts.some(x => /Weather/.test(x.label)), 'undiscovered magic is not given away');
+  const g = w.addPerson('gardener'); g.know.herblore = g.peak.herblore = 5; for (let i = 0; i < 24 * 80 * 5; i++) { w.s.pending = []; w.s.res.produce = 99; g.needs = Object.fromEntries(Object.keys(g.needs).map(k => [k, 80])); w.step(.2); if (!w.s.people.includes(g)) break; }
+  assert.ok(g.peak.herblore > 12 && g.peak.herblore <= w.c.rule.learning.jobCap + 1, String(g.peak.herblore));
 });

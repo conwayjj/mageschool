@@ -59,7 +59,7 @@ The levels are `basic`, `intermediate`, `advanced`, `master` and `transcendent`.
 `size` including walls, `cost`, `upkeep`, `needsTopic`, `floor` and `wall` sprite names. A wall also needs a `<wall>-cap` sprite.
 
 ### tasks
-`kind` picks the behaviour: `need`, `work`, `study`, `teach`, `research` or `write`. `at` is the tag of the object it needs. Work tasks have `gives` and `uses` (amounts per hour), `skill` (`topic`, `min`), and `without` (output share when supplies run out; leave out to stop work instead). `feeds` fills needs while working.
+`kind` picks the behaviour: `need`, `work`, `study`, `teach`, `research` or `write`. `at` is the tag of the object it needs. Work tasks have `gives` and `uses` (amounts per hour), `skill` (`topic`, `min`), `helps` (`[{ "topic": "kindling", "add": 0.8 }]`: knowledge that is not required but makes the work faster, by up to `add` at 100 points), and `without` (output share when supplies run out; leave out to stop work instead). `feeds` fills needs while working.
 
 ### events
 `text` can use `{name}` for the person picked by `subject`. Use `effects` for something that simply happens, or `choices`, each with a `label`, optional `cost`, `effects`, `result`, or a `gamble` (`chance`, `win`, `lose`, `winText`, `loseText`). `weight`, `cooldownYears` and `once` control how often it comes up.

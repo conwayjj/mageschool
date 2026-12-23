@@ -10,5 +10,15 @@
   "gives": {
     "meals": 2.1
   },
-  "group": "work"
+  "group": "work",
+  "helps": [
+    {
+      "topic": "kindling",
+      "add": 0.8
+    },
+    {
+      "topic": "herblore",
+      "add": 0.3
+    }
+  ]
 }
